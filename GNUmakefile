@@ -11,10 +11,6 @@ TARGET   = speck
 
 ##############################################################################
 
-.PHONY: all test sanitize clean
-
-##############################################################################
-
 all: $(TARGET)
 
 ##############################################################################
@@ -37,8 +33,30 @@ sanitize: speck.c
 
 ##############################################################################
 
-clean:
+scc: README.md
+	"$${MAKE:-$(MAKE)}" distclean
+	awk '/<!-- scc-start -->/ { \
+		print; system("scc \
+			--exclude-file LICENSE,README.md,README.awk,log.pvs \
+			--exclude-file SBOM.spdx,compile_commands.json,REUSE.toml \
+			--exclude-dir LICENSES,.git,pvsreport \
+			--no-cocomo -u --no-size -s lines -f html-table; \
+			printf \"\n%s\n\" \"<!-- scc-end -->\""); \
+			skip=1; next } \
+		skip && /<!-- scc-end -->/ { skip=0; next } \
+		!skip' README.md > README.awk && \
+	mv -f README.awk README.md && \
+	expand README.md > README.out && \
+	mv -f README.out README.md
+
+##############################################################################
+
+clean distclean:
 	rm -f $(TARGET) speck_san *.o
+
+##############################################################################
+
+.PHONY: all test sanitize scc clean distclean
 
 ##############################################################################
 # Local Variables:

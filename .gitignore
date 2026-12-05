@@ -4,7 +4,9 @@
 # SPDX-License-Identifier: MIT
 # scspell-id: 33764860-f07e-11f1-9540-80ee73e9b8e7
 ##############################################################################
-speck
-speck_san
 *.o
+/README.awk
+/README.out
+/speck
+/speck_san
 *.tmp
