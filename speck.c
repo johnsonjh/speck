@@ -4159,7 +4159,7 @@ print_usage (const char *prog)
     "  %s dec [options] <input_file> <output_file>\n"
     "  %s dec --list [-A <aad_out_file>] <input_file>\n"
     "  %s test (some errors are expected)\n\n",
-  prog, prog, prog, prog, prog);
+    prog, prog, prog, prog);
   fprintf (stderr,
     "Options:\n"
     "  -p <password>    Passphrase (if omitted, reads safely from tty/stdin)\n"
