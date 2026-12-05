@@ -2,23 +2,23 @@ SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
 SPDXID: SPDXRef-DOCUMENT
 DocumentName: speck
-DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-9111e253-73b5-46ca-a7fb-286cdfe7e81e
+DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-f14b5c5f-65c4-47eb-89f9-1b0bf9da9b05
 Creator: Person: DPS8M Development Team (build automation)
 Creator: Organization: DPS8M Development Team (https://gitlab.com/johnsonjh/speck)
 Creator: Tool: reuse-6.3.0
-Created: 2026-12-05T11:02:20Z
+Created: 2026-12-05T14:42:51Z
 CreatorComment: <text>This document was created automatically using available reuse information consistent with REUSE.</text>
-Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-e2cfd9955639028da1339b5e3c059cad
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-73b2d71254ae0ae23bf9d235ae2f9a03
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-c68e52aa13473aa769cb9e94bf4c6d92
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-7c3a5af476154b62ba399d5541fda3ad
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-815e58df06c453cbef59ca4cc179699f
-Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-5e88284c0ceff65bf992d1352820ac08
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-c927fe025228f0c52a498cece99e12e1
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-f5e60eb5141b4c4f2a50ab16f6a01728
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-609366493949bf1017fb899f568dfbb9
 
 FileName: ./.codespellrc
-SPDXID: SPDXRef-e2cfd9955639028da1339b5e3c059cad
-FileChecksum: SHA1: c385ff4481b3a6014eb691894e08b01dc4bcceb5
+SPDXID: SPDXRef-73b2d71254ae0ae23bf9d235ae2f9a03
+FileChecksum: SHA1: a4fa2113afee92e07541d3428780d6e06d293a32
 LicenseConcluded: NOASSERTION
 LicenseInfoInFile: MIT
 FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gmail.com>
@@ -49,8 +49,8 @@ FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gm
 Copyright (c) 2026 The DPS8M Development Team</text>
 
 FileName: ./README.md
-SPDXID: SPDXRef-5e88284c0ceff65bf992d1352820ac08
-FileChecksum: SHA1: aa1ab7a22eb64168ed0bd8c3ce50e744e1304b06
+SPDXID: SPDXRef-c927fe025228f0c52a498cece99e12e1
+FileChecksum: SHA1: 8b114eb908de016efbd4b193981d220a06645368
 LicenseConcluded: NOASSERTION
 LicenseInfoInFile: MIT
 FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gmail.com>
