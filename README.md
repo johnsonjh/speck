@@ -5,7 +5,7 @@
 <!-- vim: set cc=80 conceallevel=0 :-->
 # Speck utility
 
-Work-in-progress PBKDF2-HMAC-SHA256+Speck-128/256-OCB3 with chunked streaming
+Work-in-progress PBKDF2-HMAC-SHA256 + Speck-128/256-OCB3 with chunked streaming
 implemented in ANSI C89.
 
 ## Contributing
