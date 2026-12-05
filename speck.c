@@ -137,6 +137,7 @@ static const char * const specku_license[] = /* REUSE-IgnoreStart */
 # include <windows.h>
 # include <io.h>
 # include <wincrypt.h>
+# pragma comment(lib, "advapi32.lib")
 #else
 # include <errno.h>
 # include <fcntl.h>

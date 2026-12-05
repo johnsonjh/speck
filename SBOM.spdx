@@ -2,18 +2,19 @@ SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
 SPDXID: SPDXRef-DOCUMENT
 DocumentName: speck
-DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-b1ad3ed9-9a9d-4f82-8240-46e15750f333
+DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-9111e253-73b5-46ca-a7fb-286cdfe7e81e
 Creator: Person: DPS8M Development Team (build automation)
 Creator: Organization: DPS8M Development Team (https://gitlab.com/johnsonjh/speck)
 Creator: Tool: reuse-6.3.0
-Created: 2026-12-05T10:23:41Z
+Created: 2026-12-05T11:02:20Z
 CreatorComment: <text>This document was created automatically using available reuse information consistent with REUSE.</text>
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-e2cfd9955639028da1339b5e3c059cad
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-c68e52aa13473aa769cb9e94bf4c6d92
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-7c3a5af476154b62ba399d5541fda3ad
-Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-c9eda8e8c4f39f6ee50fd10b07119fc1
-Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-e29cdf26ebb72b098dcff3f7fd9ff6ac
-Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-3017ce027c9e23e290ea834f4fd50558
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-815e58df06c453cbef59ca4cc179699f
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-5e88284c0ceff65bf992d1352820ac08
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-f5e60eb5141b4c4f2a50ab16f6a01728
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-609366493949bf1017fb899f568dfbb9
 
 FileName: ./.codespellrc
 SPDXID: SPDXRef-e2cfd9955639028da1339b5e3c059cad
@@ -40,24 +41,32 @@ FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gm
 Copyright (c) 2026 The DPS8M Development Team</text>
 
 FileName: ./GNUmakefile
-SPDXID: SPDXRef-c9eda8e8c4f39f6ee50fd10b07119fc1
-FileChecksum: SHA1: c975db4a75c2c16ffb69f990c2e8ce7c98116214
+SPDXID: SPDXRef-815e58df06c453cbef59ca4cc179699f
+FileChecksum: SHA1: 29f0145bd50f9ea8299bd25697046daa161c72c1
 LicenseConcluded: NOASSERTION
 LicenseInfoInFile: MIT
 FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gmail.com>
 Copyright (c) 2026 The DPS8M Development Team</text>
 
 FileName: ./README.md
-SPDXID: SPDXRef-e29cdf26ebb72b098dcff3f7fd9ff6ac
-FileChecksum: SHA1: 58cc1c2f691e6091790888fc5c3908f7b06082c9
+SPDXID: SPDXRef-5e88284c0ceff65bf992d1352820ac08
+FileChecksum: SHA1: aa1ab7a22eb64168ed0bd8c3ce50e744e1304b06
 LicenseConcluded: NOASSERTION
 LicenseInfoInFile: MIT
 FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gmail.com>
 Copyright (c) 2026 The DPS8M Development Team</text>
 
+FileName: ./msvcbuild.bat
+SPDXID: SPDXRef-f5e60eb5141b4c4f2a50ab16f6a01728
+FileChecksum: SHA1: 2743bf0e234fd972b9a883277ff6d6437cfd5047
+LicenseConcluded: NOASSERTION
+LicenseInfoInFile: MIT
+FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson - johnsonjh.dev@gmail.com
+Copyright (c) 2026 The DPS8M Development Team</text>
+
 FileName: ./speck.c
-SPDXID: SPDXRef-3017ce027c9e23e290ea834f4fd50558
-FileChecksum: SHA1: 786f1b62ab124b6321b041a43c27ba4466749ab7
+SPDXID: SPDXRef-609366493949bf1017fb899f568dfbb9
+FileChecksum: SHA1: f6621fb302f9c5968e75fa3da820f785edee3356
 LicenseConcluded: NOASSERTION
 LicenseInfoInFile: MIT
 FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gmail.com>
