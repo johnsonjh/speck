@@ -31,8 +31,8 @@ full‑round **Speck‑128/256** discovered.
 
 The NSA has approved **Speck‑128/256** to protect government data as an
 exception in constrained low‑SWaP U.S. National Security Systems.  The 256‑bit
-key size ensures it retains approximately 128 bits of effective *post‑quantum*
-security against quantum attacks using Grover’s algorithm.
+key size ensures it retains approximately 128 bits of effective post‑quantum
+security against attacks using Grover’s algorithm.
 
 ## Contributing
 
