@@ -5,9 +5,10 @@
 # scspell-id: 3d74f47e-f07e-11f1-9053-80ee73e9b8e7
 ##############################################################################
 
-CC      ?= gcc
-CFLAGS  ?= -std=c89 -pedantic -Wall -Wextra -Werror -O3
-TARGET   = speck
+CC ?= gcc
+CFLAGS ?= -std=c89 -pedantic -D_ALL_SOURCE -D_GNU_SOURCE -D__EXTENSIONS__ \
+	-Wall -Wextra -Werror -O3
+TARGET = speck
 
 ##############################################################################
 
@@ -26,6 +27,15 @@ test: $(TARGET)
 
 ##############################################################################
 
+cppcheck: speck.c
+	$${CPPCHECK:-cppcheck} \
+		--enable=warning,style,performance,portability,unusedFunction \
+		--force --check-level=exhaustive --std=c89 --inline-suppr \
+		--inconclusive --error-exitcode=99 -D__CPPCHECK__ -D__LINT__ -j 1 \
+		--platform=unix64 speck.c
+
+##############################################################################
+
 sanitize: speck.c
 	$(CC) -std=c89 -pedantic -Wall -Wextra -Werror -g -O1 \
 		-fsanitize=address,undefined speck.c -o speck_san
@@ -35,8 +45,28 @@ sanitize: speck.c
 
 ##############################################################################
 
+oracle: speck.c
+	/opt/oracle/developerstudio12.6/bin/lint -O -D__ORACLE_LINT -fd \
+		-std=c89 -XCC=no -errchk=structarg,parentheses,locfmtchk \
+		-errtags -D_ALL_SOURCE -D_GNU_SOURCE -D__EXTENSIONS__ speck.c
+	/opt/oracle/developerstudio12.6/bin/lint -O -D__ORACLE_LINT -fd \
+		-std=c89 -XCC=no -errchk=structarg,parentheses,locfmtchk \
+		-errtags -D_ALL_SOURCE -D_GNU_SOURCE -DLZ9ANS_PTHREAD \
+		-D__EXTENSIONS__ speck.c
+
+##############################################################################
+
 lint:
+	diff LICENSE LICENSES/MIT.txt
+	editorconfig-checker
+	cppi -ac ./speck.c
+	codespell .
+	reuse lint -q || reuse lint
+	flawfinder --quiet --dataonly --omittime --error-level=3 --context -m3 .
+	"$${MAKE:-$(MAKE)}" oracle
+	"$${MAKE:-$(MAKE)}" cppcheck
 	"$${MAKE:-$(MAKE)}" distclean
+	"$${MAKE:-$(MAKE)}" spdx
 	"$${MAKE:-$(MAKE)}"
 	"$${MAKE:-$(MAKE)}" clean
 	"$${MAKE:-$(MAKE)}" test
@@ -63,12 +93,23 @@ scc: README.md
 
 ##############################################################################
 
-clean distclean:
-	rm -f $(TARGET) speck_san *.o
+spdx SBOM.spdx:
+	@command -v reuse > /dev/null 2>&1 || exit 0; \
+		set -x; reuse spdx \
+		--creator-person \
+			"DPS8M Development Team (build automation)" \
+		--creator-organization \
+			"DPS8M Development Team (https://gitlab.com/johnsonjh/speck)" \
+		-o SBOM.spdx
 
 ##############################################################################
 
-.PHONY: all test sanitize lint scc clean distclean
+clean distclean:
+	rm -f a.out $(TARGET) speck_san *.o
+
+##############################################################################
+
+.PHONY: all test cppcheck sanitize oracle lint scc spdx clean distclean
 
 ##############################################################################
 # Local Variables:

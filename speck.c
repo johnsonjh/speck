@@ -20,6 +20,11 @@
 
 /*****************************************************************************/
 
+#undef SPECCMD
+#define SPECCMD "speck"
+
+/*****************************************************************************/
+
 static const char * const specku_license[] = /* REUSE-IgnoreStart */
 {
   "MIT License\n"
@@ -50,12 +55,75 @@ static const char * const specku_license[] = /* REUSE-IgnoreStart */
 
 /*****************************************************************************/
 
-#ifndef _FILE_OFFSET_BITS
-# define _FILE_OFFSET_BITS 64
-#endif /* ifndef _FILE_OFFSET_BITS */
+#if !defined(_ALL_SOURCE)
+# define _ALL_SOURCE /**/
+#endif /* if !defined(_ALL_SOURCE) */
 
 /*****************************************************************************/
 
+#if !defined(_GNU_SOURCE)
+# define _GNU_SOURCE /**/
+#endif /* if !defined(_GNU_SOURCE) */
+
+/*****************************************************************************/
+
+#if !defined(__EXTENSIONS__)
+# define __EXTENSIONS__ /**/
+#endif /* if !defined(__EXTENSIONS__) */
+
+/*****************************************************************************/
+
+#if defined(__IMPORTC__)
+# if defined(__SIZEOF_INT128__)
+#  undef __SIZEOF_INT128__
+# endif /* if defined(__SIZEOF_INT128__) */
+#endif /* if defined(__IMPORTC__) */
+
+/*****************************************************************************/
+
+#if defined(__DJGPP__) || defined(__MSDOS__) || defined(MSDOS)
+# undef __unix__
+# undef __unix
+# undef unix
+#endif /* if defined(__DJGPP__) || defined(__MSDOS__) || defined(MSDOS) */
+
+/*****************************************************************************/
+
+#if defined(__unix)
+# if !defined(__unix__)
+#  define __unix__ __unix
+# endif /* if !defined(__unix__) */
+#endif /* if defined(__unix) */
+
+/*****************************************************************************/
+
+#if defined(unix)
+# if !defined(__unix__)
+#  define __unix__ unix
+# endif /* if !defined(__unix__) */
+#endif /* if defined(unix) */
+
+/*****************************************************************************/
+
+#if !defined(_WIN32) && !defined(_WIN64) \
+    && (defined(__unix__) || defined(__APPLE__) || defined(__linux__)) \
+    && !defined(_FILE_OFFSET_BITS)
+# define _FILE_OFFSET_BITS 64
+#endif /* if !defined(_WIN32) && !defined(_WIN64) \
+          && (defined(__unix__) || defined(__APPLE__) || defined(__linux__)) \
+          && !defined(_FILE_OFFSET_BITS) */
+
+/*****************************************************************************/
+
+#if defined(_WIN32) || defined(_WIN64)
+# if !defined(_CRT_SECURE_NO_WARNINGS)
+#  define _CRT_SECURE_NO_WARNINGS 1
+# endif /* if !defined(_CRT_SECURE_NO_WARNINGS) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
+
+/*****************************************************************************/
+
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,9 +131,12 @@ static const char * const specku_license[] = /* REUSE-IgnoreStart */
 /*****************************************************************************/
 
 #if defined(_WIN32)
+# if !defined(WIN32_LEAN_AND_MEAN)
+#  define WIN32_LEAN_AND_MEAN 1
+# endif /* if !defined(WIN32_LEAN_AND_MEAN) */
+# include <windows.h>
 # include <io.h>
 # include <wincrypt.h>
-# include <windows.h>
 #else
 # include <errno.h>
 # include <fcntl.h>
@@ -433,14 +504,14 @@ get_random_bytes (u8 *buf, size_t len)
               continue;
             }
 
-          close (fd);
+          (void)close (fd);
 
           return -1;
         }
 
       if (n == 0)
         {
-          close (fd);
+          (void)close (fd);
 
           return -1;
         }
@@ -448,7 +519,7 @@ get_random_bytes (u8 *buf, size_t len)
       total += (size_t)n;
     }
 
-  close (fd);
+  (void)close (fd);
 
   return 0;
 #endif /* if defined(_WIN32) */
@@ -592,7 +663,7 @@ ocb_init (ocb_ctx *ctx, const u8 key[32])
   u8 zero[16];
   int i;
 
-  memset (zero, 0, 16);
+  (void)memset (zero, 0, 16);
 
   speck128_256_expand_key (key, ctx->rk);
   speck128_256_encrypt (ctx->rk, zero, ctx->L_star);
@@ -615,16 +686,16 @@ ocb_init_offset (const ocb_ctx *ctx, const u8 nonce[12], u8 delta[16])
   u8 stretch[24];
   int bottom, byte_shift, bit_shift, i;
 
-  memset (nonce_block, 0, 16);
+  (void)memset (nonce_block, 0, 16);
   nonce_block[3] = 0x01;
-  memcpy (nonce_block + 4, nonce, 12);
+  (void)memcpy (nonce_block + 4, nonce, 12);
 
   bottom = nonce_block[15] & 0x3F;
   nonce_block[15] &= 0xC0;
 
   speck128_256_encrypt (ctx->rk, nonce_block, ktop);
 
-  memcpy (stretch, ktop, 16);
+  (void)memcpy (stretch, ktop, 16);
 
   for (i = 0; i < 8; i++)
     {
@@ -653,7 +724,7 @@ ocb_init_offset (const ocb_ctx *ctx, const u8 nonce[12], u8 delta[16])
 static void
 ocb_aad_init (ocb_aad_ctx *aad)
 {
-  memset (aad, 0, sizeof (*aad));
+  (void)memset (aad, 0, sizeof (*aad));
 }
 
 /*****************************************************************************/
@@ -702,7 +773,7 @@ ocb_aad_update (const ocb_ctx *ctx, ocb_aad_ctx *aad, const u8 *data,
           take = len;
         }
 
-      memcpy (aad->buf + aad->buf_len, data, take);
+      (void)memcpy (aad->buf + aad->buf_len, data, take);
       aad->buf_len += take;
       data += take;
       len -= take;
@@ -731,7 +802,7 @@ ocb_aad_update (const ocb_ctx *ctx, ocb_aad_ctx *aad, const u8 *data,
 
   if (len > 0)
     {
-      memcpy (aad->buf, data, len);
+      (void)memcpy (aad->buf, data, len);
       aad->buf_len = len;
     }
 
@@ -746,13 +817,13 @@ ocb_aad_final (const ocb_ctx *ctx, const ocb_aad_ctx *aad, u8 sum[16])
   u8 offset[16];
   u8 tmp[16];
 
-  memcpy (sum, aad->sum, 16);
+  (void)memcpy (sum, aad->sum, 16);
 
   if (aad->buf_len > 0)
     {
       xor_block128 (offset, aad->offset, ctx->L_star);
-      memset (tmp, 0, 16);
-      memcpy (tmp, aad->buf, aad->buf_len);
+      (void)memset (tmp, 0, 16);
+      (void)memcpy (tmp, aad->buf, aad->buf_len);
       tmp[aad->buf_len] = 0x80;
       xor_block128 (tmp, tmp, offset);
       speck128_256_encrypt (ctx->rk, tmp, tmp);
@@ -806,7 +877,7 @@ ocb_encrypt_with_aad_hash (const ocb_ctx *ctx, const u8 nonce[12],
       return -1;
     }
 
-  memset (checksum, 0, 16);
+  (void)memset (checksum, 0, 16);
   ocb_init_offset (ctx, nonce, delta);
 
   for (i = 1; i <= full_blocks; i++)
@@ -832,8 +903,8 @@ ocb_encrypt_with_aad_hash (const ocb_ctx *ctx, const u8 nonce[12],
           ct[full_blocks * 16 + j] = (u8)(pt[full_blocks * 16 + j] ^ pad[j]);
         }
 
-      memset (tmp, 0, 16);
-      memcpy (tmp, pt + full_blocks * 16, rem);
+      (void)memset (tmp, 0, 16);
+      (void)memcpy (tmp, pt + full_blocks * 16, rem);
       tmp[rem] = 0x80;
       xor_block128 (checksum, checksum, tmp);
     }
@@ -874,7 +945,7 @@ ocb_decrypt_with_aad_hash (const ocb_ctx *ctx, const u8 nonce[12],
       return -1;
     }
 
-  memset (checksum, 0, 16);
+  (void)memset (checksum, 0, 16);
   ocb_init_offset (ctx, nonce, delta);
 
   for (i = 1; i <= full_blocks; i++)
@@ -900,8 +971,8 @@ ocb_decrypt_with_aad_hash (const ocb_ctx *ctx, const u8 nonce[12],
           pt[full_blocks * 16 + j] = (u8)(ct[full_blocks * 16 + j] ^ pad[j]);
         }
 
-      memset (tmp, 0, 16);
-      memcpy (tmp, pt + full_blocks * 16, rem);
+      (void)memset (tmp, 0, 16);
+      (void)memcpy (tmp, pt + full_blocks * 16, rem);
       tmp[rem] = 0x80;
       xor_block128 (checksum, checksum, tmp);
     }
@@ -1104,7 +1175,7 @@ sha256_update (sha256_ctx *ctx, const u8 *data, size_t len)
           take = len;
         }
 
-      memcpy (ctx->buf + idx, data, take);
+      (void)memcpy (ctx->buf + idx, data, take);
       idx += take;
       data += take;
       len -= take;
@@ -1159,7 +1230,7 @@ hmac_sha256 (const u8 *key, size_t klen, const u8 *msg, size_t mlen,
   sha256_ctx ctx;
   int i;
 
-  memset (k_pad, 0, 64);
+  (void)memset (k_pad, 0, 64);
 
   if (klen > 64)
     {
@@ -1169,7 +1240,7 @@ hmac_sha256 (const u8 *key, size_t klen, const u8 *msg, size_t mlen,
     }
   else
     {
-      memcpy (k_pad, key, klen);
+      (void)memcpy (k_pad, key, klen);
     }
 
   for (i = 0; i < 64; i++)
@@ -1206,14 +1277,14 @@ pbkdf2_sha256_32 (const char *pass, const u8 salt[16], u32 iterations,
   u32 i;
   int j;
 
-  memcpy (salt_block, salt, 16);
+  (void)memcpy (salt_block, salt, 16);
   salt_block[16] = 0;
   salt_block[17] = 0;
   salt_block[18] = 0;
   salt_block[19] = 1;
 
   hmac_sha256 ((const u8 *)pass, plen, salt_block, 20, u);
-  memcpy (dk, u, 32);
+  (void)memcpy (dk, u, 32);
 
   for (i = 1; i < iterations; i++)
     {
@@ -1265,7 +1336,7 @@ compute_packet_aad_hash (const ocb_ctx *ctx, const u8 salt[SALT_LEN],
 
 /*****************************************************************************/
 
-int
+static int
 encrypt_packet_aad (const char *password, const u8 *aad, size_t aad_len,
                     const u8 *pt, size_t pt_len, u8 *out)
 {
@@ -1296,8 +1367,8 @@ encrypt_packet_aad (const char *password, const u8 *aad, size_t aad_len,
       goto cleanup;
     }
 
-  memcpy (out, salt, SALT_LEN);
-  memcpy (out + SALT_LEN, nonce, NONCE_LEN);
+  (void)memcpy (out, salt, SALT_LEN);
+  (void)memcpy (out + SALT_LEN, nonce, NONCE_LEN);
   rc = ocb_encrypt_with_aad_hash (&ctx, nonce, pt, pt_len, aad_hash,
                                   out + SALT_LEN + NONCE_LEN,
                                   out + SALT_LEN + NONCE_LEN + pt_len);
@@ -1312,7 +1383,7 @@ cleanup:
 
 /*****************************************************************************/
 
-int
+static int
 decrypt_packet_aad (const char *password, const u8 *aad, size_t aad_len,
                     const u8 *in, size_t in_len, u8 *pt_out)
 {
@@ -1361,22 +1432,6 @@ cleanup:
   secure_zero (aad_hash, sizeof (aad_hash));
 
   return rc;
-}
-
-/*****************************************************************************/
-
-int
-encrypt_packet (const char *password, const u8 *pt, size_t pt_len, u8 *out)
-{
-  return encrypt_packet_aad (password, NULL, 0, pt, pt_len, out);
-}
-
-/*****************************************************************************/
-
-int
-decrypt_packet (const char *password, const u8 *in, size_t in_len, u8 *pt_out)
-{
-  return decrypt_packet_aad (password, NULL, 0, in, in_len, pt_out);
 }
 
 /*****************************************************************************/
@@ -1472,7 +1527,7 @@ make_chunk_nonce (const u8 base_nonce[NONCE_LEN], u64_c89 chunk_idx,
   u8 tweak[NONCE_LEN];
   int i;
 
-  memset (tweak, 0, sizeof (tweak));
+  (void)memset (tweak, 0, sizeof (tweak));
   tweak[3] = (u8)(is_final ? 1 : 0);
   store_be64 (tweak + 4, chunk_idx);
 
@@ -1515,29 +1570,32 @@ print_aad_buf (const char *label, const u8 *buf, size_t len,
                int unauthenticated)
 {
   const char *note = unauthenticated ? " [unauthenticated]" : "";
-  size_t i;
 
   if (is_plaintext_7bit_buf (buf, len))
     {
-      printf ("%s (%lu bytes)%s: ", label, (unsigned long)len, note);
+      (void)printf ("%s (%lu bytes)%s: ",
+                    label, (unsigned long)len, note);
 
       if (len > 0)
         {
-          fwrite (buf, 1, len, stdout);
+          (void)fwrite (buf, 1, len, stdout);
         }
 
-      putchar ('\n');
+      (void)putchar ('\n');
     }
   else
     {
-      printf ("%s (hex, %lu bytes)%s: ", label, (unsigned long)len, note);
+      size_t i;
+
+      (void)printf ("%s (hex, %lu bytes)%s: ",
+                    label, (unsigned long)len, note);
 
       for (i = 0; i < len; i++)
         {
-          printf ("%02x", (unsigned int)buf[i]);
+          (void)printf ("%02x", (unsigned int)buf[i]);
         }
 
-      putchar ('\n');
+      (void)putchar ('\n');
     }
 }
 
@@ -1548,7 +1606,8 @@ parse_spk1_header (const u8 hdr[FILE_HDR_LEN], spk1_header *info)
 {
   if (memcmp (hdr, FILE_MAGIC, 4) != 0)
     {
-      fprintf (stderr, "Error: invalid file format (expected SPK1 magic).\n");
+      (void)fprintf (stderr,
+                     "Error: invalid file format (expected SPK1 magic).\n");
 
       return -1;
     }
@@ -1556,14 +1615,14 @@ parse_spk1_header (const u8 hdr[FILE_HDR_LEN], spk1_header *info)
   info->flags = load_be32 (hdr + 4);
   info->kdf_iters = load_be32 (hdr + 8);
   info->chunk_size = load_be32 (hdr + 12);
-  memcpy (info->salt, hdr + 16, SALT_LEN);
-  memcpy (info->base_nonce, hdr + 32, NONCE_LEN);
+  (void)memcpy (info->salt, hdr + 16, SALT_LEN);
+  (void)memcpy (info->base_nonce, hdr + 32, NONCE_LEN);
   info->aad_str_len = load_be32 (hdr + 44);
   info->aad_file_len = load_be64 (hdr + 48);
 
   if ((info->flags & ~HDR_FLAGS_KNOWN) != 0)
     {
-      fprintf (stderr, "Error: unsupported SPK1 header flags.\n");
+      (void)fprintf (stderr, "Error: unsupported SPK1 header flags.\n");
 
       return -1;
     }
@@ -1572,7 +1631,7 @@ parse_spk1_header (const u8 hdr[FILE_HDR_LEN], spk1_header *info)
       || info->chunk_size < MIN_CHUNK_SIZE
       || info->chunk_size > MAX_CHUNK_SIZE)
     {
-      fprintf (stderr, "Error: invalid header parameters.\n");
+      (void)fprintf (stderr, "Error: invalid header parameters.\n");
 
       return -1;
     }
@@ -1583,14 +1642,14 @@ parse_spk1_header (const u8 hdr[FILE_HDR_LEN], spk1_header *info)
   if ((!info->has_aad_str && info->aad_str_len != 0)
       || info->aad_str_len > MAX_AAD_STR_LEN)
     {
-      fprintf (stderr, "Error: invalid embedded AAD string length.\n");
+      (void)fprintf (stderr, "Error: invalid embedded AAD string length.\n");
 
       return -1;
     }
 
   if (!info->has_aad_file && !u64_is_zero (info->aad_file_len))
     {
-      fprintf (stderr, "Error: invalid embedded AAD file length.\n");
+      (void)fprintf (stderr, "Error: invalid embedded AAD file length.\n");
 
       return -1;
     }
@@ -1609,7 +1668,7 @@ measure_seekable_file_len (FILE *fp, u64_c89 *out_len)
 
   if (fgetpos (fp, &start_pos) != 0)
     {
-      fprintf (stderr, "Error: AAD input file must be seekable.\n");
+      (void)fprintf (stderr, "Error: AAD input file must be seekable.\n");
 
       return -1;
     }
@@ -1716,7 +1775,7 @@ print_stream_aad_file (FILE *fin, u64_c89 aad_file_len)
     {
       if (aad_file_len.hi != 0 || aad_file_len.lo > 65536UL)
         {
-          fprintf (stderr,
+          (void)fprintf (stderr,
                    "Error: non-seekable input with large AAD file; pass -A "
                    "<output_aad_file>.\n");
           return -1;
@@ -1776,11 +1835,11 @@ print_stream_aad_file (FILE *fin, u64_c89 aad_file_len)
 
   if (all_7bit)
     {
-      printf ("AAD file (%s bytes): ", len_str);
+      (void)printf ("AAD file (%s bytes): ", len_str);
     }
   else
     {
-      printf ("AAD file (hex, %s bytes): ", len_str);
+      (void)printf ("AAD file (hex, %s bytes): ", len_str);
     }
 
   rem = aad_file_len;
@@ -1789,7 +1848,6 @@ print_stream_aad_file (FILE *fin, u64_c89 aad_file_len)
     {
       size_t want = u64_min_size (rem, sizeof (buf));
       size_t got = fread (buf, 1, want, fin);
-      size_t i;
 
       if (got != want || ferror (fin))
         {
@@ -1798,20 +1856,22 @@ print_stream_aad_file (FILE *fin, u64_c89 aad_file_len)
 
       if (all_7bit)
         {
-          fwrite (buf, 1, got, stdout);
+          (void)fwrite (buf, 1, got, stdout);
         }
       else
         {
+          size_t i;
+
           for (i = 0; i < got; i++)
             {
-              printf ("%02x", (unsigned int)buf[i]);
+              (void)printf ("%02x", (unsigned int)buf[i]);
             }
         }
 
       rem = u64_sub (rem, u64_make (0, (u32)got));
     }
 
-  putchar ('\n');
+  (void)putchar ('\n');
 
   return 0;
 }
@@ -1855,7 +1915,7 @@ compute_chunk_aad_hash (const ocb_ctx *ctx, const ocb_aad_ctx *aad_base,
  * KiB).
  */
 
-int
+static int
 encrypt_file (const char *password, const u8 *aad, size_t aad_len,
               const char *aad_path, u32 kdf_iters, u32 chunk_size,
               const char *in_path, const char *out_path)
@@ -1900,7 +1960,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
   if (paths_refer_to_same_file (in_path, out_path)
       || (aad_path != NULL && paths_refer_to_same_file (aad_path, out_path)))
     {
-      fprintf (stderr,
+      (void)fprintf (stderr,
                "Error: output path refers to the same file as an input.\n");
 
       return -1;
@@ -1909,7 +1969,8 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
   if (is_directory_path (in_path) || is_directory_path (out_path)
       || (aad_path != NULL && is_directory_path (aad_path)))
     {
-      fprintf (stderr, "Error: input, output, or AAD path is a directory.\n");
+      (void)fprintf (stderr,
+               "Error: input, output, or AAD path is a directory.\n");
 
       return -1;
     }
@@ -1918,7 +1979,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
   if (fin == NULL)
     {
-      fprintf (stderr, "Error: cannot open input file '%s'.\n", in_path);
+      (void)fprintf (stderr, "Error: cannot open input file '%s'.\n", in_path);
 
       return -1;
     }
@@ -1936,14 +1997,16 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
       if (faad == NULL)
         {
-          fprintf (stderr, "Error: cannot open AAD file '%s'.\n", aad_path);
+          (void)fprintf (stderr, "Error: cannot open AAD file '%s'.\n",
+                         aad_path);
 
           goto cleanup;
         }
 
       if (measure_seekable_file_len (faad, &aad_file_len) != 0)
         {
-          fprintf (stderr, "Error: failed reading AAD file '%s'.\n", aad_path);
+          (void)fprintf (stderr, "Error: failed reading AAD file '%s'.\n",
+                         aad_path);
 
           goto cleanup;
         }
@@ -1954,7 +2017,8 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
   if (pt_buf == NULL || ct_buf == NULL)
     {
-      fprintf (stderr, "Error: out of memory allocating chunk buffers.\n");
+      (void)fprintf (stderr,
+                     "Error: out of memory allocating chunk buffers.\n");
 
       goto cleanup;
     }
@@ -1962,7 +2026,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
   if (get_random_bytes (salt, SALT_LEN) != 0
       || get_random_bytes (base_nonce, NONCE_LEN) != 0)
     {
-      fprintf (stderr, "Error: CSPRNG failure.\n");
+      (void)fprintf (stderr, "Error: CSPRNG failure.\n");
 
       goto cleanup;
     }
@@ -1970,12 +2034,12 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
   pbkdf2_sha256_32 (password, salt, kdf_iters, key);
   ocb_init (&ctx, key);
 
-  memcpy (hdr, FILE_MAGIC, 4);
+  (void)memcpy (hdr, FILE_MAGIC, 4);
   store_be32 (hdr + 4, hdr_flags);
   store_be32 (hdr + 8, kdf_iters);
   store_be32 (hdr + 12, chunk_size);
-  memcpy (hdr + 16, salt, SALT_LEN);
-  memcpy (hdr + 32, base_nonce, NONCE_LEN);
+  (void)memcpy (hdr + 16, salt, SALT_LEN);
+  (void)memcpy (hdr + 32, base_nonce, NONCE_LEN);
   store_be32 (hdr + 44, aad_str_len);
   store_be64 (hdr + 48, aad_file_len);
 
@@ -1992,8 +2056,9 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
   if (fout == NULL)
     {
-      fprintf (stderr, "Error: cannot open output file '%s' for writing.\n",
-               out_path);
+      (void)fprintf (stderr,
+                     "Error: cannot open output file '%s' for writing.\n",
+                     out_path);
 
       goto cleanup;
     }
@@ -2004,7 +2069,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
       || (aad_str_len > 0
           && fwrite (aad, 1, (size_t)aad_str_len, fout) != aad_str_len))
     {
-      fprintf (stderr, "Error: failed writing file header.\n");
+      (void)fprintf (stderr, "Error: failed writing file header.\n");
 
       goto cleanup;
     }
@@ -2013,13 +2078,13 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
     {
       if (stream_copy_bytes (faad, fout, &ctx, &aad_base, aad_file_len) != 0)
         {
-          fprintf (stderr, "Error: failed embedding AAD file '%s'.\n",
-                   aad_path);
+          (void)fprintf (stderr, "Error: failed embedding AAD file '%s'.\n",
+                         aad_path);
 
           goto cleanup;
         }
 
-      fclose (faad);
+      (void)fclose (faad);
       faad = NULL;
     }
 
@@ -2027,7 +2092,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
   if (next_ch == EOF && ferror (fin))
     {
-      fprintf (stderr, "Error: failed reading input file.\n");
+      (void)fprintf (stderr, "Error: failed reading input file.\n");
 
       goto cleanup;
     }
@@ -2054,7 +2119,8 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
               if (ferror (fin))
                 {
-                  fprintf (stderr, "Error: failed reading input file.\n");
+                  (void)fprintf (stderr,
+                                 "Error: failed reading input file.\n");
 
                   goto cleanup;
                 }
@@ -2068,7 +2134,8 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
               if (next_ch == EOF && ferror (fin))
                 {
-                  fprintf (stderr, "Error: failed reading input file.\n");
+                  (void)fprintf (stderr,
+                                 "Error: failed reading input file.\n");
 
                   goto cleanup;
                 }
@@ -2107,7 +2174,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
           || (pt_len > 0 && fwrite (ct_buf, 1, (size_t)pt_len, fout) != pt_len)
           || fwrite (tag, 1, TAG_LEN, fout) != TAG_LEN)
         {
-          fprintf (stderr, "Error: failed writing encrypted chunk.\n");
+          (void)fprintf (stderr, "Error: failed writing encrypted chunk.\n");
 
           goto cleanup;
         }
@@ -2122,7 +2189,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
       if (chunk_idx.lo == 0xFFFFFFFFUL && chunk_idx.hi == 0xFFFFFFFFUL)
         {
-          fprintf (stderr, "Error: maximum chunk count exceeded.\n");
+          (void)fprintf (stderr, "Error: maximum chunk count exceeded.\n");
 
           goto cleanup;
         }
@@ -2132,7 +2199,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 
   if (fflush (fout) != 0 || ferror (fout))
     {
-      fprintf (stderr, "Error: failed flushing output file.\n");
+      (void)fprintf (stderr, "Error: failed flushing output file.\n");
 
       goto cleanup;
     }
@@ -2140,7 +2207,7 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
   if (fclose (fout) != 0)
     {
       fout = NULL;
-      fprintf (stderr, "Error: failed closing output file.\n");
+      (void)fprintf (stderr, "Error: failed closing output file.\n");
 
       goto cleanup;
     }
@@ -2151,23 +2218,23 @@ encrypt_file (const char *password, const u8 *aad, size_t aad_len,
 cleanup:
   if (fout != NULL)
     {
-      fclose (fout);
+      (void)fclose (fout);
       fout = NULL;
     }
 
   if (rc != 0 && created_output)
     {
-      remove (out_path);
+      (void)remove (out_path);
     }
 
   if (faad != NULL)
     {
-      fclose (faad);
+      (void)fclose (faad);
     }
 
   if (fin != NULL)
     {
-      fclose (fin);
+      (void)fclose (fin);
     }
 
   if (pt_buf != NULL)
@@ -2205,7 +2272,8 @@ open_and_read_spk1_header_and_aad (const char *in_path, int require_aad_file,
 
   if (is_directory_path (in_path))
     {
-      fprintf (stderr, "Error: input path '%s' is a directory.\n", in_path);
+      (void)fprintf (stderr, "Error: input path '%s' is a directory.\n",
+                     in_path);
 
       return -1;
     }
@@ -2214,42 +2282,42 @@ open_and_read_spk1_header_and_aad (const char *in_path, int require_aad_file,
 
   if (fin == NULL)
     {
-      fprintf (stderr, "Error: cannot open input file '%s'.\n", in_path);
+      (void)fprintf (stderr, "Error: cannot open input file '%s'.\n", in_path);
 
       return -1;
     }
 
   if (fread (hdr_local, 1, FILE_HDR_LEN, fin) != FILE_HDR_LEN)
     {
-      fprintf (stderr, "Error: input file is too short to contain header.\n");
-      fclose (fin);
+      (void)fprintf (stderr,
+                     "Error: input file is too short to contain header.\n");
+      (void)fclose (fin);
 
       return -1;
     }
 
   if (parse_spk1_header (hdr_local, info) != 0)
     {
-      fclose (fin);
+      (void)fclose (fin);
 
       return -1;
     }
 
   if (require_aad_file && info->has_aad_file && !has_aad_out_arg)
     {
-      fprintf (stderr,
-               "Error: encrypted file includes an AAD file (-A); specify -A "
-               "<output_aad_file> when decoding.\n");
-      fclose (fin);
+      (void)fprintf (stderr, "Error: encrypted file includes an AAD file (-A);"
+                             " specify -A <output_aad_file> when decoding.\n");
+      (void)fclose (fin);
 
       return -1;
     }
 
   if (!info->has_aad_file && has_aad_out_arg)
     {
-      fprintf (stderr,
-               "Error: input file does not contain an embedded AAD file "
-               "(-A).\n");
-      fclose (fin);
+      (void)fprintf (stderr,
+                     "Error: input file does not contain an embedded AAD file "
+                     "(-A).\n");
+      (void)fclose (fin);
 
       return -1;
     }
@@ -2260,8 +2328,9 @@ open_and_read_spk1_header_and_aad (const char *in_path, int require_aad_file,
 
       if (aad_str_buf == NULL)
         {
-          fprintf (stderr, "Error: out of memory allocating AAD buffer.\n");
-          fclose (fin);
+          (void)fprintf (stderr,
+                         "Error: out of memory allocating AAD buffer.\n");
+          (void)fclose (fin);
 
           return -1;
         }
@@ -2269,9 +2338,9 @@ open_and_read_spk1_header_and_aad (const char *in_path, int require_aad_file,
       if (fread (aad_str_buf, 1, (size_t)info->aad_str_len, fin)
               != info->aad_str_len || ferror (fin))
         {
-          fprintf (stderr, "Error: truncated embedded AAD string.\n");
+          (void)fprintf (stderr, "Error: truncated embedded AAD string.\n");
           free (aad_str_buf);
-          fclose (fin);
+          (void)fclose (fin);
 
           return -1;
         }
@@ -2279,7 +2348,7 @@ open_and_read_spk1_header_and_aad (const char *in_path, int require_aad_file,
 
   if (out_hdr != NULL)
     {
-      memcpy (out_hdr, hdr_local, FILE_HDR_LEN);
+      (void)memcpy (out_hdr, hdr_local, FILE_HDR_LEN);
     }
 
   *out_fp = fin;
@@ -2299,7 +2368,7 @@ validate_dec_paths (const char *in_path, const char *out_path,
           && (paths_refer_to_same_file (in_path, aad_out_path)
               || paths_refer_to_same_file (out_path, aad_out_path))))
     {
-      fprintf (stderr,
+      (void)fprintf (stderr,
                "Error: input, output, and AAD paths must be distinct.\n");
 
       return -1;
@@ -2308,7 +2377,8 @@ validate_dec_paths (const char *in_path, const char *out_path,
   if (is_directory_path (in_path) || is_directory_path (out_path)
       || (aad_out_path != NULL && is_directory_path (aad_out_path)))
     {
-      fprintf (stderr, "Error: input, output, or AAD path is a directory.\n");
+      (void)fprintf (stderr,
+                "Error: input, output, or AAD path is a directory.\n");
 
       return -1;
     }
@@ -2340,7 +2410,7 @@ preview_dec_aad_before_password (const char *in_path, const char *out_path,
   if (info.has_aad_str)
     {
       print_aad_buf ("AAD string", aad_str_buf, (size_t)info.aad_str_len, 1);
-      fflush (stdout);
+      (void)fflush (stdout);
     }
 
   if (aad_str_buf != NULL)
@@ -2348,7 +2418,7 @@ preview_dec_aad_before_password (const char *in_path, const char *out_path,
       free (aad_str_buf);
     }
 
-  fclose (fin);
+  (void)fclose (fin);
 
   return 0;
 }
@@ -2424,7 +2494,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
           if (stream_copy_bytes (fin, NULL, &ctx, &aad_base, info.aad_file_len)
               != 0)
             {
-              fprintf (stderr, "Error: truncated embedded AAD file.\n");
+              (void)fprintf (stderr, "Error: truncated embedded AAD file.\n");
 
               goto cleanup;
             }
@@ -2435,10 +2505,9 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
           if (faad_out == NULL)
             {
-              fprintf (
-                  stderr,
-                  "Error: cannot open AAD output file '%s' for writing.\n",
-                  aad_out_path);
+              (void)fprintf (stderr,
+                      "Error: cannot open AAD output file '%s' for writing.\n",
+                      aad_out_path);
 
               goto cleanup;
             }
@@ -2450,9 +2519,8 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
               || fflush (faad_out) != 0 || fclose (faad_out) != 0)
             {
               faad_out = NULL;
-              fprintf (
-                  stderr,
-                  "Error: failed reading or writing embedded AAD file.\n");
+              (void)fprintf (stderr,
+                      "Error: failed reading or writing embedded AAD file.\n");
 
               goto cleanup;
             }
@@ -2467,7 +2535,8 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
   if (ct_buf == NULL || pt_buf == NULL)
     {
-      fprintf (stderr, "Error: out of memory allocating chunk buffers.\n");
+      (void)fprintf (stderr,
+                     "Error: out of memory allocating chunk buffers.\n");
 
       goto cleanup;
     }
@@ -2489,8 +2558,8 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
       if (got != CHUNK_HDR_LEN)
         {
-          fprintf (stderr,
-                   "Error: truncated stream or missing final chunk.\n");
+          (void)fprintf (stderr,
+                         "Error: truncated stream or missing final chunk.\n");
 
           goto cleanup;
         }
@@ -2500,7 +2569,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
       if (flags != CHUNK_FLAG_MORE && flags != CHUNK_FLAG_FINAL)
         {
-          fprintf (stderr, "Error: invalid chunk flags.\n");
+          (void)fprintf (stderr, "Error: invalid chunk flags.\n");
 
           goto cleanup;
         }
@@ -2510,21 +2579,22 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
       if ((!is_final && pt_len != info.chunk_size)
           || (is_final && pt_len > info.chunk_size))
         {
-          fprintf (stderr, "Error: invalid chunk length.\n");
+          (void)fprintf (stderr, "Error: invalid chunk length.\n");
 
           goto cleanup;
         }
 
       if (pt_len > 0 && fread (ct_buf, 1, (size_t)pt_len, fin) != pt_len)
         {
-          fprintf (stderr, "Error: truncated chunk ciphertext.\n");
+          (void)fprintf (stderr, "Error: truncated chunk ciphertext.\n");
 
           goto cleanup;
         }
 
       if (fread (tag, 1, TAG_LEN, fin) != TAG_LEN)
         {
-          fprintf (stderr, "Error: truncated chunk authentication tag.\n");
+          (void)fprintf (stderr,
+                         "Error: truncated chunk authentication tag.\n");
 
           goto cleanup;
         }
@@ -2542,7 +2612,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
         {
           secure_zero (chunk_nonce, sizeof (chunk_nonce));
           secure_zero (chunk_aad_hash, sizeof (chunk_aad_hash));
-          fprintf (stderr,
+          (void)fprintf (stderr,
                    "Error: authentication failed (wrong password or corrupted "
                    "data).\n");
 
@@ -2558,7 +2628,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
           if (extra != EOF || ferror (fin))
             {
-              fprintf (stderr,
+              (void)fprintf (stderr,
                        "Error: unexpected trailing data after final chunk.\n");
 
               goto cleanup;
@@ -2573,14 +2643,16 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
           if (!saw_final && fgetpos (fin, &resume_pos) != 0)
             {
-              fprintf (stderr, "Error: failed saving stream position.\n");
+              (void)fprintf (stderr,
+                             "Error: failed saving stream position.\n");
 
               goto cleanup;
             }
 
           if (fsetpos (fin, &aad_file_pos) != 0)
             {
-              fprintf (stderr, "Error: failed seeking to AAD file payload.\n");
+              (void)fprintf (stderr,
+                             "Error: failed seeking to AAD file payload.\n");
 
               goto cleanup;
             }
@@ -2589,10 +2661,9 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
           if (faad_out == NULL)
             {
-              fprintf (
-                  stderr,
-                  "Error: cannot open AAD output file '%s' for writing.\n",
-                  aad_out_path);
+              (void)fprintf (stderr,
+                      "Error: cannot open AAD output file '%s' for writing.\n",
+                      aad_out_path);
 
               goto cleanup;
             }
@@ -2604,7 +2675,8 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
               || fflush (faad_out) != 0 || fclose (faad_out) != 0)
             {
               faad_out = NULL;
-              fprintf (stderr, "Error: failed writing AAD output file.\n");
+              (void)fprintf (stderr,
+                             "Error: failed writing AAD output file.\n");
 
               goto cleanup;
             }
@@ -2614,7 +2686,8 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
           if (!saw_final && fsetpos (fin, &resume_pos) != 0)
             {
-              fprintf (stderr, "Error: failed restoring stream position.\n");
+              (void)fprintf (stderr,
+                             "Error: failed restoring stream position.\n");
 
               goto cleanup;
             }
@@ -2626,9 +2699,9 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
           if (fout == NULL)
             {
-              fprintf (stderr,
-                       "Error: cannot open output file '%s' for writing.\n",
-                       out_path);
+              (void)fprintf (stderr,
+                        "Error: cannot open output file '%s' for writing.\n",
+                        out_path);
 
               goto cleanup;
             }
@@ -2638,7 +2711,8 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
       if (pt_len > 0 && fwrite (pt_buf, 1, (size_t)pt_len, fout) != pt_len)
         {
-          fprintf (stderr, "Error: failed writing decrypted plaintext.\n");
+          (void)fprintf (stderr,
+                    "Error: failed writing decrypted plaintext.\n");
 
           goto cleanup;
         }
@@ -2650,7 +2724,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
       if (chunk_idx.lo == 0xFFFFFFFFUL && chunk_idx.hi == 0xFFFFFFFFUL)
         {
-          fprintf (stderr, "Error: maximum chunk count exceeded.\n");
+          (void)fprintf (stderr, "Error: maximum chunk count exceeded.\n");
 
           goto cleanup;
         }
@@ -2660,7 +2734,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 
   if (!saw_final || fout == NULL || fflush (fout) != 0 || ferror (fout))
     {
-      fprintf (stderr, "Error: failed finalizing decrypted output.\n");
+      (void)fprintf (stderr, "Error: failed finalizing decrypted output.\n");
 
       goto cleanup;
     }
@@ -2668,7 +2742,7 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
   if (fclose (fout) != 0)
     {
       fout = NULL;
-      fprintf (stderr, "Error: failed closing decrypted output.\n");
+      (void)fprintf (stderr, "Error: failed closing decrypted output.\n");
 
       goto cleanup;
     }
@@ -2685,13 +2759,13 @@ decrypt_file_ex (const char *password, const char *aad_out_path,
 cleanup:
   if (fout != NULL)
     {
-      fclose (fout);
+      (void)fclose (fout);
       fout = NULL;
     }
 
   if (faad_out != NULL)
     {
-      fclose (faad_out);
+      (void)fclose (faad_out);
       faad_out = NULL;
     }
 
@@ -2699,18 +2773,18 @@ cleanup:
     {
       if (created_output)
         {
-          remove (out_path);
+          (void)remove (out_path);
         }
 
       if (created_aad_out)
         {
-          remove (aad_out_path);
+          (void)remove (aad_out_path);
         }
     }
 
   if (fin != NULL)
     {
-      fclose (fin);
+      (void)fclose (fin);
     }
 
   if (aad_str_buf != NULL)
@@ -2738,7 +2812,7 @@ cleanup:
 
 /*****************************************************************************/
 
-int
+static int
 decrypt_file (const char *password, const char *aad_out_path,
               const char *in_path, const char *out_path)
 {
@@ -2752,7 +2826,7 @@ decrypt_file (const char *password, const char *aad_out_path,
  * requiring a password or decrypting/outputting the encrypted payload.
  */
 
-int
+static int
 list_file (const char *in_path, const char *aad_out_path)
 {
   FILE *fin = NULL;
@@ -2770,14 +2844,15 @@ list_file (const char *in_path, const char *aad_out_path)
 
   if (aad_out_path != NULL && paths_refer_to_same_file (in_path, aad_out_path))
     {
-      fprintf (stderr,
-               "Error: input and AAD output paths must be distinct.\n");
+      (void)fprintf (stderr,
+                     "Error: input and AAD output paths must be distinct.\n");
       return -1;
     }
 
   if (aad_out_path != NULL && is_directory_path (aad_out_path))
     {
-      fprintf (stderr, "Error: AAD path '%s' is a directory.\n", aad_out_path);
+      (void)fprintf (stderr, "Error: AAD path '%s' is a directory.\n",
+                     aad_out_path);
 
       return -1;
     }
@@ -2788,9 +2863,9 @@ list_file (const char *in_path, const char *aad_out_path)
       return -1;
     }
 
-  printf ("Format: SPK1 (unauthenticated listing)\n");
-  printf ("KDF iterations: %lu\n", (unsigned long)info.kdf_iters);
-  printf ("Chunk size: %lu\n", (unsigned long)info.chunk_size);
+  (void)printf ("Format: SPK1 (unauthenticated listing)\n");
+  (void)printf ("KDF iterations: %lu\n", (unsigned long)info.kdf_iters);
+  (void)printf ("Chunk size: %lu\n", (unsigned long)info.chunk_size);
 
   if (info.has_aad_str)
     {
@@ -2798,7 +2873,7 @@ list_file (const char *in_path, const char *aad_out_path)
     }
   else
     {
-      printf ("AAD string: (none)\n");
+      (void)printf ("AAD string: (none)\n");
     }
 
   if (info.has_aad_file)
@@ -2811,10 +2886,9 @@ list_file (const char *in_path, const char *aad_out_path)
 
           if (faad_out == NULL)
             {
-              fprintf (
-                  stderr,
-                  "Error: cannot open AAD output file '%s' for writing.\n",
-                  aad_out_path);
+              (void)fprintf (stderr,
+                      "Error: cannot open AAD output file '%s' for writing.\n",
+                      aad_out_path);
 
               goto cleanup;
             }
@@ -2826,22 +2900,21 @@ list_file (const char *in_path, const char *aad_out_path)
               || fflush (faad_out) != 0 || fclose (faad_out) != 0)
             {
               faad_out = NULL;
-              fprintf (
-                  stderr,
-                  "Error: failed reading or writing embedded AAD file.\n");
+              (void)fprintf (stderr,
+                      "Error: failed reading or writing embedded AAD file.\n");
 
               goto cleanup;
             }
 
           faad_out = NULL;
-          printf ("AAD file (%s bytes): written to '%s'\n", len_str,
-                  aad_out_path);
+          (void)printf ("AAD file (%s bytes): written to '%s'\n", len_str,
+                        aad_out_path);
         }
       else
         {
           if (print_stream_aad_file (fin, info.aad_file_len) != 0)
             {
-              fprintf (stderr, "Error: truncated embedded AAD file.\n");
+              (void)fprintf (stderr, "Error: truncated embedded AAD file.\n");
 
               goto cleanup;
             }
@@ -2849,7 +2922,7 @@ list_file (const char *in_path, const char *aad_out_path)
     }
   else
     {
-      printf ("AAD file: (none)\n");
+      (void)printf ("AAD file: (none)\n");
     }
 
   rc = 0;
@@ -2857,18 +2930,18 @@ list_file (const char *in_path, const char *aad_out_path)
 cleanup:
   if (faad_out != NULL)
     {
-      fclose (faad_out);
+      (void)fclose (faad_out);
       faad_out = NULL;
     }
 
   if (rc != 0 && created_aad_out)
     {
-      remove (aad_out_path);
+      (void)remove (aad_out_path);
     }
 
   if (fin != NULL)
     {
-      fclose (fin);
+      (void)fclose (fin);
     }
 
   if (aad_str_buf != NULL)
@@ -2881,16 +2954,37 @@ cleanup:
 
 /*****************************************************************************/
 
-static void
+static int
 make_test_path (char *out, size_t out_cap, const char *tag)
 {
-  (void)out_cap;
+  int written;
+
+  if (out == NULL || out_cap == 0)
+    {
+      return -1;
+    }
+
+  if (tag == NULL || tag[0] == '\0')
+    {
+      tag = "default";
+    }
+
 #if defined(_WIN32)
-  sprintf (out, "speck_test_%lu_%s.tmp", (unsigned long)GetCurrentProcessId (),
-           tag);
+  written = snprintf (out, out_cap, "speck_test_%lu_%s.tmp",
+      (unsigned long)GetCurrentProcessId (), tag);
 #else
-  sprintf (out, "/tmp/speck_test_%lu_%s.tmp", (unsigned long)getpid (), tag);
+  written = snprintf (out, out_cap, "/tmp/speck_test_%lu_%s.tmp",
+      (unsigned long)getpid (), tag);
 #endif /* if defined(_WIN32) */
+
+  if (written < 0 || (size_t)written >= out_cap)
+    {
+      out[out_cap - 1] = '\0';
+
+      return -1;
+    }
+
+  return 0;
 }
 
 /*****************************************************************************/
@@ -2924,7 +3018,7 @@ write_pattern_file (const char *path, size_t len)
 
       if (fwrite (buf, 1, n, fp) != n)
         {
-          fclose (fp);
+          (void)fclose (fp);
 
           return -1;
         }
@@ -2981,12 +3075,12 @@ files_equal (const char *a, const char *b)
 done:
   if (fa != NULL)
     {
-      fclose (fa);
+      (void)fclose (fa);
     }
 
   if (fb != NULL)
     {
-      fclose (fb);
+      (void)fclose (fb);
     }
 
   return equal;
@@ -3001,7 +3095,7 @@ file_exists (const char *path)
 
   if (fp != NULL)
     {
-      fclose (fp);
+      (void)fclose (fp);
 
       return 1;
     }
@@ -3023,12 +3117,12 @@ flip_byte_in_file (const char *src, const char *dst, size_t offset, u8 mask)
     {
       if (fi != NULL)
         {
-          fclose (fi);
+          (void)fclose (fi);
         }
 
       if (fo != NULL)
         {
-          fclose (fo);
+          (void)fclose (fo);
         }
 
       return -1;
@@ -3045,8 +3139,8 @@ flip_byte_in_file (const char *src, const char *dst, size_t offset, u8 mask)
 
       if (fputc (b, fo) == EOF)
         {
-          fclose (fi);
-          fclose (fo);
+          (void)fclose (fi);
+          (void)fclose (fo);
 
           return -1;
         }
@@ -3054,7 +3148,7 @@ flip_byte_in_file (const char *src, const char *dst, size_t offset, u8 mask)
       pos++;
     }
 
-  fclose (fi);
+  (void)fclose (fi);
 
   if (fclose (fo) != 0)
     {
@@ -3078,12 +3172,12 @@ copy_prefix_of_file (const char *src, const char *dst, size_t max_bytes)
     {
       if (fi != NULL)
         {
-          fclose (fi);
+          (void)fclose (fi);
         }
 
       if (fo != NULL)
         {
-          fclose (fo);
+          (void)fclose (fo);
         }
 
       return -1;
@@ -3093,8 +3187,8 @@ copy_prefix_of_file (const char *src, const char *dst, size_t max_bytes)
     {
       if (fputc (ch, fo) == EOF)
         {
-          fclose (fi);
-          fclose (fo);
+          (void)fclose (fi);
+          (void)fclose (fo);
 
           return -1;
         }
@@ -3102,7 +3196,7 @@ copy_prefix_of_file (const char *src, const char *dst, size_t max_bytes)
       pos++;
     }
 
-  fclose (fi);
+  (void)fclose (fi);
 
   if (fclose (fo) != 0)
     {
@@ -3125,12 +3219,12 @@ append_byte_to_file (const char *src, const char *dst, u8 extra_byte)
     {
       if (fi != NULL)
         {
-          fclose (fi);
+          (void)fclose (fi);
         }
 
       if (fo != NULL)
         {
-          fclose (fo);
+          (void)fclose (fo);
         }
 
       return -1;
@@ -3140,8 +3234,8 @@ append_byte_to_file (const char *src, const char *dst, u8 extra_byte)
     {
       if (fputc (ch, fo) == EOF)
         {
-          fclose (fi);
-          fclose (fo);
+          (void)fclose (fi);
+          (void)fclose (fo);
 
           return -1;
         }
@@ -3149,13 +3243,13 @@ append_byte_to_file (const char *src, const char *dst, u8 extra_byte)
 
   if (fputc (extra_byte, fo) == EOF)
     {
-      fclose (fi);
-      fclose (fo);
+      (void)fclose (fi);
+      (void)fclose (fo);
 
       return -1;
     }
 
-  fclose (fi);
+  (void)fclose (fi);
 
   return fclose (fo) == 0 ? 0 : -1;
 }
@@ -3207,7 +3301,7 @@ swap_first_two_chunks (const char *src, const char *dst, size_t prefix_len,
       goto done;
     }
 
-  memcpy (c1, c1_hdr, CHUNK_HDR_LEN);
+  (void)memcpy (c1, c1_hdr, CHUNK_HDR_LEN);
 
   if (fread (c1 + CHUNK_HDR_LEN, 1, (size_t)c1_pt_len + TAG_LEN, fi)
       != (size_t)c1_pt_len + TAG_LEN)
@@ -3250,7 +3344,7 @@ done:
 
   if (fi != NULL)
     {
-      fclose (fi);
+      (void)fclose (fi);
     }
 
   if (fo != NULL && fclose (fo) != 0)
@@ -3297,7 +3391,7 @@ test_crypto_vectors (void)
 
   if (memcmp (out, speck_expected_ct, 16) != 0)
     {
-      fprintf (stderr, "FAIL: Speck-128/256 encrypt vector mismatch.\n");
+      (void)fprintf (stderr, "FAIL: Speck-128/256 encrypt vector mismatch.\n");
 
       return -1;
     }
@@ -3306,7 +3400,7 @@ test_crypto_vectors (void)
 
   if (memcmp (dec, speck_pt, 16) != 0)
     {
-      fprintf (stderr, "FAIL: Speck-128/256 decrypt vector mismatch.\n");
+      (void)fprintf (stderr, "FAIL: Speck-128/256 decrypt vector mismatch.\n");
 
       return -1;
     }
@@ -3317,28 +3411,28 @@ test_crypto_vectors (void)
 
   if (memcmp (digest, sha_expected, 32) != 0)
     {
-      fprintf (stderr, "FAIL: SHA-256('abc') vector mismatch.\n");
+      (void)fprintf (stderr, "FAIL: SHA-256('abc') vector mismatch.\n");
 
       return -1;
     }
 
-  memset (salt4, 0, sizeof (salt4));
+  (void)memset (salt4, 0, sizeof (salt4));
 
   {
     u8 sb[8], u[32];
     u32 i;
     int j;
-    memcpy (sb, "salt", 4);
+    (void)memcpy (sb, "salt", 4);
     sb[4] = 0;
     sb[5] = 0;
     sb[6] = 0;
     sb[7] = 1;
     hmac_sha256 ((const u8 *)"password", 8, sb, 8, u);
-    memcpy (dk, u, 32);
+    (void)memcpy (dk, u, 32);
 
     if (memcmp (dk, pbkdf2_c1_expected, 32) != 0)
       {
-        fprintf (stderr, "FAIL: PBKDF2-HMAC-SHA256 c=1 mismatch.\n");
+        (void)fprintf (stderr, "FAIL: PBKDF2-HMAC-SHA256 c=1 mismatch.\n");
 
         return -1;
       }
@@ -3355,7 +3449,7 @@ test_crypto_vectors (void)
 
     if (memcmp (dk, pbkdf2_c4096_expected, 32) != 0)
       {
-        fprintf (stderr, "FAIL: PBKDF2-HMAC-SHA256 c=4096 mismatch.\n");
+        (void)fprintf (stderr, "FAIL: PBKDF2-HMAC-SHA256 c=4096 mismatch.\n");
 
         return -1;
       }
@@ -3428,8 +3522,9 @@ test_ocb_aad_and_packets (void)
 
       if (memcmp (h_one, h_stream, 16) != 0)
         {
-          fprintf (stderr, "FAIL: streaming AAD hash mismatch (len=%lu).\n",
-                   (unsigned long)al);
+          (void)fprintf (stderr,
+                         "FAIL: streaming AAD hash mismatch (len=%lu).\n",
+                         (unsigned long)al);
 
           return -1;
         }
@@ -3457,24 +3552,25 @@ test_ocb_aad_and_packets (void)
 
           if (pl > 0 && memcmp (ct, ct_no_aad, pl) != 0)
             {
-              fprintf (stderr, "FAIL: AAD altered ciphertext!\n");
+              (void)fprintf (stderr, "FAIL: AAD altered ciphertext!\n");
 
               return -1;
             }
 
-          memset (dec, 0xCC, sizeof (dec));
+          (void)memset (dec, 0xCC, sizeof (dec));
 
           if (ocb_decrypt (&ctx, nonce, aad, al, ct, pl, tag, dec) != 0)
             {
-              fprintf (stderr, "FAIL: OCB3 decrypt failed (pl=%lu, al=%lu).\n",
-                       (unsigned long)pl, (unsigned long)al);
+              (void)fprintf (stderr,
+                             "FAIL: OCB3 decrypt failed (pl=%lu, al=%lu).\n",
+                             (unsigned long)pl, (unsigned long)al);
 
               return -1;
             }
 
           if (pl > 0 && memcmp (dec, pt, pl) != 0)
             {
-              fprintf (stderr, "FAIL: OCB3 plaintext mismatch.\n");
+              (void)fprintf (stderr, "FAIL: OCB3 plaintext mismatch.\n");
 
               return -1;
             }
@@ -3483,7 +3579,7 @@ test_ocb_aad_and_packets (void)
 
           if (ocb_decrypt (&ctx, nonce, aad, al, ct, pl, tag, dec) == 0)
             {
-              fprintf (stderr, "FAIL: tampered tag accepted.\n");
+              (void)fprintf (stderr, "FAIL: tampered tag accepted.\n");
 
               return -1;
             }
@@ -3492,13 +3588,13 @@ test_ocb_aad_and_packets (void)
 
           if (al > 0)
             {
-              memcpy (bad_aad, aad, al);
+              (void)memcpy (bad_aad, aad, al);
               bad_aad[al - 1] ^= 0x80;
 
               if (ocb_decrypt (&ctx, nonce, bad_aad, al, ct, pl, tag, dec)
                   == 0)
                 {
-                  fprintf (stderr, "FAIL: tampered AAD accepted.\n");
+                  (void)fprintf (stderr, "FAIL: tampered AAD accepted.\n");
 
                   return -1;
                 }
@@ -3523,7 +3619,7 @@ test_ocb_aad_and_packets (void)
     if (decrypt_packet_aad (pw, (const u8 *)hdr_aad, al, pkt, ml + OVERHEAD,
                             rec) != 0 || memcmp (rec, msg, ml) != 0)
       {
-        fprintf (stderr, "FAIL: packet AAD roundtrip failed.\n");
+        (void)fprintf (stderr, "FAIL: packet AAD roundtrip failed.\n");
 
         return -1;
       }
@@ -3531,7 +3627,7 @@ test_ocb_aad_and_packets (void)
     if (decrypt_packet_aad (pw, (const u8 *)"route:userA->userC;v=1", al, pkt,
                             ml + OVERHEAD, rec) == 0)
       {
-        fprintf (stderr, "FAIL: packet accepted wrong AAD.\n");
+        (void)fprintf (stderr, "FAIL: packet accepted wrong AAD.\n");
 
         return -1;
       }
@@ -3583,12 +3679,61 @@ test_streaming_files (void)
   size_t si;
   int rc = -1;
 
-  make_test_path (p_in, sizeof (p_in), "in");
-  make_test_path (p_enc, sizeof (p_enc), "enc");
-  make_test_path (p_dec, sizeof (p_dec), "dec");
-  make_test_path (p_bad, sizeof (p_bad), "bad");
-  make_test_path (p_aad, sizeof (p_aad), "aad");
-  make_test_path (p_aad_out, sizeof (p_aad_out), "aad_out");
+#if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+  const char *xfunc = __func__;
+#else
+# if !defined(__func__)
+  const char *xfunc = "test_streaming_files";
+# endif
+#endif /* if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) */
+
+  if (0 != make_test_path (p_in, sizeof (p_in), "in"))
+    {
+      (void)fprintf (stderr, "Error: Failed to build test path at %s[%s:%d]\n",
+                     xfunc, __FILE__, __LINE__);
+
+      goto cleanup;
+    }
+
+  if (0 != make_test_path (p_enc, sizeof (p_enc), "enc"))
+    {
+      (void)fprintf (stderr, "Error: Failed to build test path at %s[%s:%d]\n",
+                     xfunc, __FILE__, __LINE__);
+
+      goto cleanup;
+    }
+
+  if (0 != make_test_path (p_dec, sizeof (p_dec), "dec"))
+    {
+      (void)fprintf (stderr, "Error: Failed to build test path at %s[%s:%d]\n",
+                     xfunc, __FILE__, __LINE__);
+
+      goto cleanup;
+    }
+
+  if (0 != make_test_path (p_bad, sizeof (p_bad), "bad"))
+    {
+      (void)fprintf (stderr, "Error: Failed to build test path at %s[%s:%d]\n",
+                     xfunc, __FILE__, __LINE__);
+
+      goto cleanup;
+    }
+
+  if (0 != make_test_path (p_aad, sizeof (p_aad), "aad"))
+    {
+      (void)fprintf (stderr, "Error: Failed to build test path at %s[%s:%d]\n",
+                     xfunc, __FILE__, __LINE__);
+
+      goto cleanup;
+    }
+
+  if (0 != make_test_path (p_aad_out, sizeof (p_aad_out), "aad_out"))
+    {
+      (void)fprintf (stderr, "Error: Failed to build test path at %s[%s:%d]\n",
+                     xfunc, __FILE__, __LINE__);
+
+      goto cleanup;
+    }
 
   if (write_pattern_file (p_aad, aad_file_sz) != 0)
     {
@@ -3597,8 +3742,8 @@ test_streaming_files (void)
 
   for (si = 0; si < sizeof (sizes) / sizeof (sizes[0]); si++)
     {
-      remove (p_dec);
-      remove (p_aad_out);
+      (void)remove (p_dec);
+      (void)remove (p_aad_out);
 
       if (write_pattern_file (p_in, sizes[si]) != 0)
         {
@@ -3608,25 +3753,27 @@ test_streaming_files (void)
       if (encrypt_file (pw, (const u8 *)aad, aad_len, p_aad, 100UL,
                         c_sizes[si], p_in, p_enc) != 0)
         {
-          fprintf (stderr, "FAIL: encrypt_file failed for size=%lu.\n",
-                   (unsigned long)sizes[si]);
+          (void)fprintf (stderr, "FAIL: "
+                         "encrypt_file failed for size=%lu.\n",
+                         (unsigned long)sizes[si]);
 
           goto cleanup;
         }
 
       if (decrypt_file_ex (pw, p_aad_out, p_enc, p_dec, 0) != 0)
         {
-          fprintf (stderr, "FAIL: decrypt_file failed for size=%lu.\n",
-                   (unsigned long)sizes[si]);
+          (void)fprintf (stderr, "FAIL: "
+                         "decrypt_file failed for size=%lu.\n",
+                         (unsigned long)sizes[si]);
 
           goto cleanup;
         }
 
       if (!files_equal (p_in, p_dec) || !files_equal (p_aad, p_aad_out))
         {
-          fprintf (stderr,
-                   "FAIL: decrypted file or AAD mismatch for size=%lu.\n",
-                   (unsigned long)sizes[si]);
+          (void)fprintf (stderr, "FAIL: "
+                         "decrypted file or AAD mismatch for size=%lu.\n",
+                         (unsigned long)sizes[si]);
 
           goto cleanup;
         }
@@ -3634,8 +3781,9 @@ test_streaming_files (void)
 
   {
     static const u8 bin_aad[4] = { 0x00, 0x7f, 0x80, 0xff };
-    remove (p_dec);
-    remove (p_aad_out);
+
+    (void)remove (p_dec);
+    (void)remove (p_aad_out);
 
     if (write_pattern_file (p_in, 70) != 0)
       {
@@ -3651,7 +3799,8 @@ test_streaming_files (void)
     if (decrypt_file_ex (pw, p_aad_out, p_enc, p_dec, 0) == 0
         || file_exists (p_dec) || file_exists (p_aad_out))
       {
-        fprintf (stderr, "FAIL: -A accepted on file without embedded -A.\n");
+        (void)fprintf (stderr,
+                       "FAIL: -A accepted on file without embedded -A.\n");
 
         goto cleanup;
       }
@@ -3659,15 +3808,15 @@ test_streaming_files (void)
     if (decrypt_file_ex (pw, NULL, p_enc, p_dec, 0) != 0
         || !files_equal (p_in, p_dec))
       {
-        fprintf (stderr, "FAIL: decrypt without -A failed.\n");
+        (void)fprintf (stderr, "FAIL: decrypt without -A failed.\n");
 
         goto cleanup;
       }
   }
 
   {
-    remove (p_dec);
-    remove (p_aad_out);
+    (void)remove (p_dec);
+    (void)remove (p_aad_out);
 
     if (write_pattern_file (p_bad, 0) != 0
         || write_pattern_file (p_in, 32) != 0)
@@ -3683,7 +3832,8 @@ test_streaming_files (void)
     if (decrypt_file_ex (pw, NULL, p_enc, p_dec, 0) == 0
         || file_exists (p_dec))
       {
-        fprintf (stderr, "FAIL: omitted -A accepted for empty -A file.\n");
+        (void)fprintf (stderr,
+                       "FAIL: omitted -A accepted for empty -A file.\n");
 
         goto cleanup;
       }
@@ -3691,7 +3841,7 @@ test_streaming_files (void)
     if (decrypt_file_ex (pw, p_aad_out, p_enc, p_dec, 0) != 0
         || !files_equal (p_in, p_dec) || !files_equal (p_bad, p_aad_out))
       {
-        fprintf (stderr, "FAIL: empty -A extraction failed.\n");
+        (void)fprintf (stderr, "FAIL: empty -A extraction failed.\n");
 
         goto cleanup;
       }
@@ -3708,12 +3858,12 @@ test_streaming_files (void)
       goto cleanup;
     }
 
-  remove (p_dec);
-  remove (p_aad_out);
+  (void)remove (p_dec);
+  (void)remove (p_aad_out);
 
   if (decrypt_file_ex (pw, NULL, p_enc, p_dec, 0) == 0 || file_exists (p_dec))
     {
-      fprintf (stderr, "FAIL: missing required -A succeeded.\n");
+      (void)fprintf (stderr, "FAIL: missing required -A succeeded.\n");
 
       goto cleanup;
     }
@@ -3721,17 +3871,18 @@ test_streaming_files (void)
   if (list_file (p_enc, p_aad_out) != 0 || !files_equal (p_aad, p_aad_out)
       || file_exists (p_dec))
     {
-      fprintf (stderr, "FAIL: list_file -A extraction failed.\n");
+      (void)fprintf (stderr, "FAIL: list_file -A extraction failed.\n");
 
       goto cleanup;
     }
 
-  remove (p_aad_out);
+  (void)remove (p_aad_out);
 
   if (decrypt_file_ex ("wrong-pass", p_aad_out, p_enc, p_dec, 0) == 0
       || file_exists (p_dec) || file_exists (p_aad_out))
     {
-      fprintf (stderr, "FAIL: wrong password succeeded or left output.\n");
+      (void)fprintf (stderr,
+                     "FAIL: wrong password succeeded or left output.\n");
 
       goto cleanup;
     }
@@ -3750,8 +3901,8 @@ test_streaming_files (void)
 
     for (hi = 0; hi < sizeof (hdr_offsets) / sizeof (hdr_offsets[0]); hi++)
       {
-        remove (p_dec);
-        remove (p_aad_out);
+        (void)remove (p_dec);
+        (void)remove (p_aad_out);
 
         if (flip_byte_in_file (p_enc, p_bad, hdr_offsets[hi], 0x01) != 0)
           {
@@ -3761,8 +3912,9 @@ test_streaming_files (void)
         if (decrypt_file_ex (pw, p_aad_out, p_bad, p_dec, 0) == 0
             || file_exists (p_dec) || file_exists (p_aad_out))
           {
-            fprintf (stderr, "FAIL: header/AAD tamper at %lu accepted.\n",
-                     (unsigned long)hdr_offsets[hi]);
+            (void)fprintf (stderr,
+                           "FAIL: header/AAD tamper at %lu accepted.\n",
+                           (unsigned long)hdr_offsets[hi]);
 
             goto cleanup;
           }
@@ -3778,8 +3930,8 @@ test_streaming_files (void)
   if (decrypt_file_ex (pw, p_aad_out, p_bad, p_dec, 0) == 0
       || file_exists (p_dec) || file_exists (p_aad_out))
     {
-      fprintf (stderr,
-               "FAIL: truncated file accepted or left partial file.\n");
+      (void)fprintf (stderr,
+                     "FAIL: truncated file accepted or left partial file.\n");
 
       goto cleanup;
     }
@@ -3798,7 +3950,7 @@ test_streaming_files (void)
   if (decrypt_file_ex (pw, p_aad_out, p_in, p_dec, 0) == 0
       || file_exists (p_dec) || file_exists (p_aad_out))
     {
-      fprintf (stderr, "FAIL: forged FINAL flag accepted.\n");
+      (void)fprintf (stderr, "FAIL: forged FINAL flag accepted.\n");
 
       goto cleanup;
     }
@@ -3811,7 +3963,7 @@ test_streaming_files (void)
   if (decrypt_file_ex (pw, p_aad_out, p_bad, p_dec, 0) == 0
       || file_exists (p_dec) || file_exists (p_aad_out))
     {
-      fprintf (stderr, "FAIL: reordered chunks accepted.\n");
+      (void)fprintf (stderr, "FAIL: reordered chunks accepted.\n");
 
       goto cleanup;
     }
@@ -3824,7 +3976,8 @@ test_streaming_files (void)
   if (decrypt_file_ex (pw, p_aad_out, p_bad, p_dec, 0) == 0
       || file_exists (p_dec) || file_exists (p_aad_out))
     {
-      fprintf (stderr, "FAIL: trailing byte accepted or left partial file.\n");
+      (void)fprintf (stderr,
+                     "FAIL: trailing byte accepted or left partial file.\n");
 
       goto cleanup;
     }
@@ -3840,7 +3993,7 @@ test_streaming_files (void)
   if (decrypt_file_ex (pw, p_aad_out, p_bad, p_dec, 0) == 0
       || file_exists (p_dec) || file_exists (p_aad_out))
     {
-      fprintf (stderr,
+      (void)fprintf (stderr,
                "FAIL: chunk 1 ciphertext tamper accepted or left output.\n");
 
       goto cleanup;
@@ -3849,7 +4002,7 @@ test_streaming_files (void)
   if (encrypt_file (pw, NULL, 0, NULL, 100UL, 64UL, p_enc, p_enc) == 0
       || decrypt_file_ex (pw, p_dec, p_enc, p_dec, 0) == 0)
     {
-      fprintf (stderr, "FAIL: colliding paths allowed.\n");
+      (void)fprintf (stderr, "FAIL: colliding paths allowed.\n");
 
       goto cleanup;
     }
@@ -3857,12 +4010,12 @@ test_streaming_files (void)
   rc = 0;
 
 cleanup:
-  remove (p_in);
-  remove (p_enc);
-  remove (p_dec);
-  remove (p_bad);
-  remove (p_aad);
-  remove (p_aad_out);
+  (void)remove (p_in);
+  (void)remove (p_enc);
+  (void)remove (p_dec);
+  (void)remove (p_bad);
+  (void)remove (p_aad);
+  (void)remove (p_aad_out);
 
   return rc;
 }
@@ -3877,21 +4030,24 @@ run_self_tests (void)
       return 1;
     }
 
-  printf ("[PASS] Crypto test vectors (Speck-128/256, SHA-256, PBKDF2)\n");
+  (void)printf (
+      "[PASS] Crypto test vectors (Speck-128/256, SHA-256, PBKDF2)\n");
 
   if (test_ocb_aad_and_packets () != 0)
     {
       return 1;
     }
 
-  printf ("[PASS] OCB3 AAD + incremental HASH(K, A) + packet API\n");
+  (void)printf (
+      "[PASS] OCB3 AAD + incremental HASH(K, A) + packet API\n");
 
   if (test_streaming_files () != 0)
     {
       return 1;
     }
 
-  printf ("[PASS] SPK1 chunked streaming file encryption & tamper suite\n");
+  (void)printf (
+      "[PASS] SPK1 chunked streaming file encryption & tamper suite\n");
 
   return 0;
 }
@@ -3913,8 +4069,8 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 
   if (interactive)
     {
-      fprintf (stderr, "%s", prompt);
-      fflush (stderr);
+      (void)fprintf (stderr, "%s", prompt);
+      (void)fflush (stderr);
 #if defined(_WIN32)
       if (hStdin != INVALID_HANDLE_VALUE && GetConsoleMode (hStdin, &old_mode))
         {
@@ -3946,9 +4102,9 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 #if defined(_WIN32)
           SetConsoleMode (hStdin, old_mode);
 #else
-          tcsetattr (STDIN_FILENO, TCSANOW, &old_t);
+          (void)tcsetattr (STDIN_FILENO, TCSANOW, &old_t);
 #endif /* if defined( _WIN32 ) */
-          fprintf (stderr, "\n");
+          (void)fprintf (stderr, "\n");
         }
 
       return -1;
@@ -3959,9 +4115,9 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 #if defined(_WIN32)
       SetConsoleMode (hStdin, old_mode);
 #else
-      tcsetattr (STDIN_FILENO, TCSANOW, &old_t);
+      (void)tcsetattr (STDIN_FILENO, TCSANOW, &old_t);
 #endif /* if defined( _WIN32 ) */
-      fprintf (stderr, "\n");
+      (void)fprintf (stderr, "\n");
     }
 
   len = strlen (buf);
@@ -3969,8 +4125,8 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
   if (len == cap - 1 && buf[len - 1] != '\n')
     {
       secure_zero (buf, cap);
-      fprintf (stderr, "Error: password exceeds maximum length (%lu).\n",
-               (unsigned long)(cap - 2));
+      (void)fprintf (stderr, "Error: password exceeds maximum length (%lu).\n",
+                     (unsigned long)(cap - 2));
 
       return -1;
     }
@@ -3997,7 +4153,7 @@ acquire_password (int confirm, char *pw_buf, size_t cap)
 
   if (read_password_line ("Enter password: ", pw_buf, cap, interactive) != 0)
     {
-      fprintf (stderr, "Error: failed reading password.\n");
+      (void)fprintf (stderr, "Error: failed reading password.\n");
 
       return -1;
     }
@@ -4009,7 +4165,8 @@ acquire_password (int confirm, char *pw_buf, size_t cap)
         {
           secure_zero (confirm_buf, sizeof (confirm_buf));
           secure_zero (pw_buf, cap);
-          fprintf (stderr, "Error: failed reading password confirmation.\n");
+          (void)fprintf (stderr,
+                         "Error: failed reading password confirmation.\n");
 
           return -1;
         }
@@ -4018,7 +4175,7 @@ acquire_password (int confirm, char *pw_buf, size_t cap)
         {
           secure_zero (confirm_buf, sizeof (confirm_buf));
           secure_zero (pw_buf, cap);
-          fprintf (stderr, "Error: passwords do not match.\n");
+          (void)fprintf (stderr, "Error: passwords do not match.\n");
 
           return -1;
         }
@@ -4150,28 +4307,28 @@ print_version (void)
 static void
 print_usage (const char *prog)
 {
-  fprintf (stderr,
+  (void)fprintf (stderr,
     "%s %s\n\n", SPECNAME, SPECVER);
-  fprintf (stderr,
+  (void)fprintf (stderr,
     "Usage:\n");
-  fprintf (stderr,
+  (void)fprintf (stderr,
     "  %s enc [options] <input_file> <output_file>\n"
     "  %s dec [options] <input_file> <output_file>\n"
     "  %s dec --list [-A <aad_out_file>] <input_file>\n"
     "  %s test (some errors are expected)\n\n",
     prog, prog, prog, prog);
-  fprintf (stderr,
+  (void)fprintf (stderr,
     "Options:\n"
     "  -p <password>    Passphrase (if omitted, reads safely from tty/stdin)\n"
     "  -a <aad_string>  enc: embed & authenticate unencrypted AAD string\n"
     "  -A <aad_file>    enc: embed & authenticate file; dec/-l: output file\n"
     "                   (required on dec when input has embedded -A file)\n");
-  fprintf (stderr,
+  (void)fprintf (stderr,
     "  -l, --list       Show unverified AAD (without password or decrypting)\n"
     "  -c <bytes|K|M>   enc: chunk size (default: 64K; range: 16..16M)\n"
     "  -i <iters>       enc: PBKDF2 iterations (default: 200000)\n"
     "  -L, --license    Show the license terms and conditions and exit\n");
-  fprintf (stderr,
+  (void)fprintf (stderr,
     "  -V, --version    Show program version and exit\n"
     "  -h, --help       Show this help text and exit\n");
 }
@@ -4199,12 +4356,33 @@ main (int argc, char **argv)
   int mode = 0;
   int arg_start = 2;
   int stop_flags = 0;
-  int i;
   int rc = 1;
+  int ii;
+  const char *progname;
+
+  if (argc < 0 || (char **)0 == argv)
+    {
+      (void)fprintf (stderr, "Invalid argument vector.\n");
+
+      return 2;
+    }
+
+  for (ii = 0; ii < argc; ++ii)
+    {
+      if ((char *)0 == argv[ii])
+        {
+          (void)fprintf (stderr, "Invalid argument vector.\n");
+
+          return 2;
+        }
+    }
+
+  progname = (argc > 0 && '\0' != *argv[0])
+                 ? ('\0' == argv[0][1] ? SPECCMD : argv[0]) : SPECCMD;
 
   if (argc < 2)
     {
-      print_usage (argv[0]);
+      print_usage (progname);
 
       return 1;
     }
@@ -4223,7 +4401,7 @@ main (int argc, char **argv)
 
   if (strcmp (cmd, "-h") == 0 || strcmp (cmd, "--help") == 0)
     {
-      print_usage (argv[0]);
+      print_usage (progname);
 
       return 0;
     }
@@ -4232,7 +4410,7 @@ main (int argc, char **argv)
     {
       if (argc != 2)
         {
-          print_usage (argv[0]);
+          print_usage (progname);
 
           return 1;
         }
@@ -4259,14 +4437,15 @@ main (int argc, char **argv)
     }
   else
     {
-      fprintf (stderr, "Error: unknown command '%s'.\n", cmd);
-      print_usage (argv[0]);
+      (void)fprintf (stderr, "Error: unknown command '%s'.\n", cmd);
+      print_usage (progname);
 
       return 1;
     }
 
   {
     int saw_list_flag = (mode == CMD_LIST && arg_start == 2) ? 1 : 0;
+    int i;
 
     for (i = arg_start; i < argc; i++)
       {
@@ -4283,7 +4462,7 @@ main (int argc, char **argv)
           {
             if (strcmp (arg, "-h") == 0 || strcmp (arg, "--help") == 0)
               {
-                print_usage (argv[0]);
+                print_usage (progname);
 
                 return 0;
               }
@@ -4310,7 +4489,7 @@ main (int argc, char **argv)
                   }
                 else
                   {
-                    fprintf (stderr,
+                    (void)fprintf (stderr,
                              "Error: -a is not used when decoding/listing; "
                              "embedded AAD is shown automatically.\n");
 
@@ -4324,7 +4503,7 @@ main (int argc, char **argv)
                     || chunk_size < MIN_CHUNK_SIZE
                     || chunk_size > MAX_CHUNK_SIZE)
                   {
-                    fprintf (stderr, "Error: invalid chunk size.\n");
+                    (void)fprintf (stderr, "Error: invalid chunk size.\n");
 
                     return 1;
                   }
@@ -4335,16 +4514,18 @@ main (int argc, char **argv)
                 if (parse_u32_arg (argv[++i], &kdf_iters) != 0
                     || kdf_iters == 0 || kdf_iters > MAX_KDF_ITERS)
                   {
-                    fprintf (stderr, "Error: invalid iteration count.\n");
+                    (void)fprintf (stderr,
+                                   "Error: invalid iteration count.\n");
 
                     return 1;
                   }
               }
             else
               {
-                fprintf (stderr, "Error: invalid or incomplete option '%s'.\n",
-                         arg);
-                print_usage (argv[0]);
+                (void)fprintf (stderr,
+                               "Error: invalid or incomplete option '%s'.\n",
+                               arg);
+                print_usage (progname);
 
                 return 1;
               }
@@ -4359,8 +4540,8 @@ main (int argc, char **argv)
           }
         else
           {
-            fprintf (stderr, "Error: unexpected argument '%s'.\n", arg);
-            print_usage (argv[0]);
+            (void)fprintf (stderr, "Error: unexpected argument '%s'.\n", arg);
+            print_usage (progname);
 
             return 1;
           }
@@ -4368,8 +4549,8 @@ main (int argc, char **argv)
 
     if (mode == CMD_LIST && !saw_list_flag)
       {
-        fprintf (stderr, "Error: unknown command or missing -l.\n");
-        print_usage (argv[0]);
+        (void)fprintf (stderr, "Error: unknown command or missing -l.\n");
+        print_usage (progname);
 
         return 1;
       }
@@ -4379,8 +4560,8 @@ main (int argc, char **argv)
     {
       if (in_path == NULL)
         {
-          fprintf (stderr, "Error: missing <input_file>.\n");
-          print_usage (argv[0]);
+          (void)fprintf (stderr, "Error: missing <input_file>.\n");
+          print_usage (progname);
 
           return 1;
         }
@@ -4390,8 +4571,9 @@ main (int argc, char **argv)
 
   if (in_path == NULL || out_path == NULL)
     {
-      fprintf (stderr, "Error: missing <input_file> or <output_file>.\n");
-      print_usage (argv[0]);
+      (void)fprintf (stderr,
+                     "Error: missing <input_file> or <output_file>.\n");
+      print_usage (progname);
 
       return 1;
     }
@@ -4416,8 +4598,8 @@ main (int argc, char **argv)
         {
           if (decrypt_file_ex (password, aad_path, in_path, out_path, 0) == 0)
             {
-              printf ("Decrypted and verified '%s' -> '%s'\n", in_path,
-                      out_path);
+              (void)printf ("Decrypted and verified '%s' -> '%s'\n", in_path,
+                            out_path);
               rc = 0;
             }
 
@@ -4433,7 +4615,8 @@ main (int argc, char **argv)
                         aad_str != NULL ? strlen (aad_str) : 0, aad_path,
                         kdf_iters, chunk_size, in_path, out_path) == 0)
         {
-          printf ("Encrypted '%s' -> '%s' (chunk_size=%lu, kdf_iters=%lu)\n",
+          (void)printf (
+                  "Encrypted '%s' -> '%s' (chunk_size=%lu, kdf_iters=%lu)\n",
                   in_path, out_path, (unsigned long)chunk_size,
                   (unsigned long)kdf_iters);
           rc = 0;
@@ -4443,7 +4626,8 @@ main (int argc, char **argv)
     {
       if (decrypt_file (password, aad_path, in_path, out_path) == 0)
         {
-          printf ("Decrypted and verified '%s' -> '%s'\n", in_path, out_path);
+          (void)printf ("Decrypted and verified '%s' -> '%s'\n",
+                        in_path, out_path);
           rc = 0;
         }
     }
