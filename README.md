@@ -12,7 +12,7 @@ authenticated encryption tool.
 
 > [!WARNING]
 > The **Speck utility** is a *work‑in‑progress* under active development.  The
-> stream‑format is subject to breaking changes.  The code has not been
+> stream format is subject to breaking changes.  The code has not been
 > independently audited.  **Not intended for production use**.
 
 ## Overview
