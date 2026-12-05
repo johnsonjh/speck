@@ -4,9 +4,29 @@
 # SPDX-License-Identifier: MIT
 # scspell-id: 33764860-f07e-11f1-9540-80ee73e9b8e7
 ##############################################################################
+*~
+/a.exe
+/a.out
+/*.bak
+/compile_commands.json
+/compile_commands.tmp
+/*.diff
+*.gcda
+/log.pvs
+/notes.txt
 *.o
+*.orig
+out.txt
+/pvsreport
 /README.awk
 /README.out
+*.rej
 /speck
+/speck.exe
+/speck.obj
+/speck.plist
 /speck_san
+/speck_san.exe
+/speck_san.obj
+/*.tar.?z
 *.tmp
