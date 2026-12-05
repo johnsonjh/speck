@@ -22,6 +22,7 @@ $(TARGET): speck.c
 
 test: $(TARGET)
 	./$(TARGET) test
+	@printf '\n%s\n' "*** Tests passed ***"
 
 ##############################################################################
 
@@ -30,6 +31,17 @@ sanitize: speck.c
 		-fsanitize=address,undefined speck.c -o speck_san
 	./speck_san test
 	rm -f speck_san
+	@printf '\n%s\n' "*** Tests passed ***"
+
+##############################################################################
+
+lint:
+	"$${MAKE:-$(MAKE)}" distclean
+	"$${MAKE:-$(MAKE)}"
+	"$${MAKE:-$(MAKE)}" clean
+	"$${MAKE:-$(MAKE)}" test
+	"$${MAKE:-$(MAKE)}" sanitize
+	"$${MAKE:-$(MAKE)}" clean
 
 ##############################################################################
 
@@ -56,7 +68,7 @@ clean distclean:
 
 ##############################################################################
 
-.PHONY: all test sanitize scc clean distclean
+.PHONY: all test sanitize lint scc clean distclean
 
 ##############################################################################
 # Local Variables:
