@@ -5,22 +5,32 @@
 <!-- vim: set cc=80 conceallevel=0 :-->
 # Speck utility
 
-The **Speck utility** is a *work‑in‑progress* **PBKDF2‑HMAC‑SHA256** +
-**Speck‑128/256‑OCB3** authenticated encryption tool.
+The **Speck utility** is a **PBKDF2‑HMAC‑SHA256** + **Speck‑128/256‑OCB3**
+authenticated encryption tool.
 
-It uses a custom chunked container format (`SPK1`) to support highly
-parallelizable streaming with explicitly bounded runtime memory usage.
-Pairing the **Speck‑128/256** ARX block cipher with RFC‑7253 **OCB3** (Offset
-Codebook Mode, version 3) provides both confidentiality and integrity in a
-single pass.
+> [!WARNING]
+> The **Speck utility** is a *work‑in‑progress* under active development.  The
+> stream‑format is subject to breaking changes.  The code has not been
+> independently audited.  **Not intended for production use**.
 
-While the U.S. National Security Agency (NSA) designed **Speck** cipher is
-*controversial* and carries significant political baggage, it has undergone
-extensive adversarial cryptanalysis by a large number of academic, independent,
-and government cryptographers (and continues to receive scrutiny), **with no
-known practical or theoretical breaks** against full‑round **Speck‑128/256**
-found.  The NSA has approved **Speck‑128/256** for use in U.S. National
-Security Systems.
+# Overview
+
+The **Speck utility** uses a custom chunked container format (`SPK1`) to
+support highly parallelizable streaming with explicitly bounded runtime memory
+usage.  Pairing the **Speck‑128/256** lightweight ARX block cipher with
+RFC‑7253 **OCB3** (Offset Codebook Mode, version 3) provides both
+confidentiality and integrity in a single pass.
+
+While the NSA‑designed **Speck** cipher is *controversial* and carries
+significant political baggage, it has undergone extensive adversarial
+cryptanalysis by academic, independent, and government cryptographers, with
+**no known practical or theoretical breaks** against full‑round
+**Speck‑128/256**.
+
+The NSA has approved **Speck‑128/256** to protected government data as an
+exception in constrained low‑SWaP U.S. National Security Systems.  The 256‑bit
+key size ensures it retains approximately 128 bits of effective *post‑quantum*
+security against quantum attacks using Grover’s algorithm.
 
 ## Contributing
 
