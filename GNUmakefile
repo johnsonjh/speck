@@ -66,13 +66,13 @@ lint:
 	"$${MAKE:-$(MAKE)}" oracle
 	"$${MAKE:-$(MAKE)}" cppcheck
 	"$${MAKE:-$(MAKE)}" distclean
-	"$${MAKE:-$(MAKE)}" spdx
 	"$${MAKE:-$(MAKE)}"
 	"$${MAKE:-$(MAKE)}" clean
 	"$${MAKE:-$(MAKE)}" test
 	"$${MAKE:-$(MAKE)}" sanitize
 	"$${MAKE:-$(MAKE)}" clean
 	"$${MAKE:-$(MAKE)}" scc
+	"$${MAKE:-$(MAKE)}" spdx
 
 ##############################################################################
 
