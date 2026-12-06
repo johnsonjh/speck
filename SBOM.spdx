@@ -2,17 +2,17 @@ SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
 SPDXID: SPDXRef-DOCUMENT
 DocumentName: speck
-DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-513b2b83-e41b-4fe8-a24e-85e61796c8ed
+DocumentNamespace: http://spdx.org/spdxdocs/spdx-v2.1-3e204684-87b9-45e9-95a5-1b0eab51d0ec
 Creator: Person: DPS8M Development Team (build automation)
 Creator: Organization: DPS8M Development Team (https://gitlab.com/johnsonjh/speck)
 Creator: Tool: reuse-6.3.0
-Created: 2026-12-06T05:39:40Z
+Created: 2026-12-06T05:42:58Z
 CreatorComment: <text>This document was created automatically using available reuse information consistent with REUSE.</text>
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-73b2d71254ae0ae23bf9d235ae2f9a03
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-c68e52aa13473aa769cb9e94bf4c6d92
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-7c3a5af476154b62ba399d5541fda3ad
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-2f50586e9974d92329af94a98511efd7
-Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-670e6dbda8394b8c19a799170669ccdc
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-6fc87c38369e04d4e8102126ae4c6116
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-f5e60eb5141b4c4f2a50ab16f6a01728
 Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-1a4b7b6832e24601071a58e44224a418
 
@@ -49,8 +49,8 @@ FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gm
 Copyright (c) 2026 The DPS8M Development Team</text>
 
 FileName: ./README.md
-SPDXID: SPDXRef-670e6dbda8394b8c19a799170669ccdc
-FileChecksum: SHA1: 320c4848aa2ec6c5ed3353a84b95e1d2c317641e
+SPDXID: SPDXRef-6fc87c38369e04d4e8102126ae4c6116
+FileChecksum: SHA1: 3728f1f18b023d4d44d5bcc257e256b6317cab70
 LicenseConcluded: NOASSERTION
 LicenseInfoInFile: MIT
 FileCopyrightText: <text>Copyright (c) 2026 Jeffrey H. Johnson <johnsonjh.dev@gmail.com>
