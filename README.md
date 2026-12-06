@@ -8,8 +8,7 @@
 <div align="center">
 “For it was now like walking among matrices of a great digital computer, the
 zeroes and ones twinned above, hanging like balanced mobiles right and left,
-ahead, thick, maybe endless. Behind the hieroglyphic streets there would either
-be a transcendent meaning, or only the earth.”<br>
+ahead, thick, maybe endless.”<br>
 &nbsp;&nbsp;—&nbsp;Oedipa Maas (Pynchon, <i>The Crying of Lot 49</i>)
 </div>
 
