@@ -18,7 +18,8 @@ zeroes and ones… thick, maybe endless.”<br>
 The **Speck utility** is a
 [**PBKDF2‑HMAC‑SHA256**](https://doi.org/10.17487/RFC8018) +
 [**Speck‑128/256‑OCB3**](https://eprint.iacr.org/2013/404.pdf)
-authenticated encryption tool.
+[authenticated](https://en.wikipedia.org/wiki/Authenticated_encryption#Authenticated_encryption_with_associated_data)
+[encryption](https://en.wikipedia.org/wiki/Encryption) tool.
 
 > [!WARNING]
 > The **Speck utility** is a *work‑in‑progress* under active development.
@@ -26,10 +27,10 @@ authenticated encryption tool.
 > The code has not been independently audited.
 > **Not intended for production use**.
 
-The **Speck utility** uses a custom chunked container format (`SPK1`) to
-support highly parallelizable streaming with explicitly bounded runtime memory
-usage.  Pairing the [**Speck‑128/256**](https://eprint.iacr.org/2013/404.pdf)
-lightweight
+The **Speck utility** uses a custom chunked container format (`SPK1`) designed
+to support highly parallelizable streaming with explicitly bounded runtime
+memory usage.  Pairing the
+[**Speck‑128/256**](https://eprint.iacr.org/2013/404.pdf) lightweight
 [ARX](https://en.wikipedia.org/wiki/Block_cipher#ARX_(add%E2%80%93rotate%E2%80%93XOR))
 block cipher with [RFC‑7253](https://doi.org/10.17487/RFC7253) **OCB3** (Offset
 Codebook Mode, version 3) provides both confidentiality and integrity in a
