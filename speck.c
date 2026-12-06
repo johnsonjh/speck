@@ -16,7 +16,7 @@
 /*****************************************************************************/
 
 #undef SPECVER
-#define SPECVER "v0.0.1-dev (2026-12-05)"
+#define SPECVER "v0.0.1-dev (2026-12-06)"
 
 /*****************************************************************************/
 
@@ -123,14 +123,14 @@ static const char * const specku_license[] = /* REUSE-IgnoreStart */
 
 /*****************************************************************************/
 
-#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/types.h>
 
 /*****************************************************************************/
 
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
 # if !defined(WIN32_LEAN_AND_MEAN)
 #  define WIN32_LEAN_AND_MEAN 1
 # endif /* if !defined(WIN32_LEAN_AND_MEAN) */
@@ -144,7 +144,7 @@ static const char * const specku_license[] = /* REUSE-IgnoreStart */
 # include <sys/stat.h>
 # include <termios.h>
 # include <unistd.h>
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
 
 /*****************************************************************************/
 
@@ -465,7 +465,7 @@ ct_memcmp16 (const u8 a[16], const u8 b[16])
 static int
 get_random_bytes (u8 *buf, size_t len)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
   HCRYPTPROV hProv = 0;
 
   if (!CryptAcquireContext (&hProv, NULL, NULL, PROV_RSA_FULL,
@@ -523,7 +523,7 @@ get_random_bytes (u8 *buf, size_t len)
   (void)close (fd);
 
   return 0;
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
 }
 
 /*****************************************************************************/
@@ -896,6 +896,7 @@ ocb_encrypt_with_aad_hash (const ocb_ctx *ctx, const u8 nonce[12],
   if (rem > 0)
     {
       size_t j;
+
       xor_block128 (delta, delta, ctx->L_star);
       speck128_256_encrypt (ctx->rk, delta, pad);
 
@@ -964,6 +965,7 @@ ocb_decrypt_with_aad_hash (const ocb_ctx *ctx, const u8 nonce[12],
   if (rem > 0)
     {
       size_t j;
+
       xor_block128 (delta, delta, ctx->L_star);
       speck128_256_encrypt (ctx->rk, delta, pad);
 
@@ -1471,7 +1473,7 @@ typedef struct
 static int
 is_directory_path (const char *path)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
   DWORD attr = GetFileAttributesA (path);
 
   if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY))
@@ -1489,7 +1491,7 @@ is_directory_path (const char *path)
     }
 
   return 0;
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
 }
 
 /*****************************************************************************/
@@ -1497,7 +1499,7 @@ is_directory_path (const char *path)
 static int
 paths_refer_to_same_file (const char *a, const char *b)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
   return strcmp (a, b) == 0;
 #else
   struct stat sa, sb;
@@ -1516,7 +1518,7 @@ paths_refer_to_same_file (const char *a, const char *b)
     }
 
   return 0;
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
 }
 
 /*****************************************************************************/
@@ -1779,6 +1781,7 @@ print_stream_aad_file (FILE *fin, u64_c89 aad_file_len)
           (void)fprintf (stderr,
                    "Error: non-seekable input with large AAD file; pass -A "
                    "<output_aad_file>.\n");
+
           return -1;
         }
 
@@ -2970,13 +2973,13 @@ make_test_path (char *out, size_t out_cap, const char *tag)
       tag = "default";
     }
 
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
   written = snprintf (out, out_cap, "speck_test_%lu_%s.tmp",
       (unsigned long)GetCurrentProcessId (), tag);
 #else
   written = snprintf (out, out_cap, "/tmp/speck_test_%lu_%s.tmp",
       (unsigned long)getpid (), tag);
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
 
   if (written < 0 || (size_t)written >= out_cap)
     {
@@ -4058,21 +4061,21 @@ run_self_tests (void)
 static int
 read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
   HANDLE hStdin = GetStdHandle (STD_INPUT_HANDLE);
   DWORD old_mode = 0;
   int echo_disabled = 0;
 #else
   struct termios old_t, new_t;
   int echo_disabled = 0;
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
   size_t len;
 
   if (interactive)
     {
       (void)fprintf (stderr, "%s", prompt);
       (void)fflush (stderr);
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
       if (hStdin != INVALID_HANDLE_VALUE && GetConsoleMode (hStdin, &old_mode))
         {
           if (SetConsoleMode (hStdin, old_mode & ~ENABLE_ECHO_INPUT))
@@ -4091,7 +4094,7 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
               echo_disabled = 1;
             }
         }
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
     }
 
   if (fgets (buf, (int)cap, stdin) == NULL)
@@ -4100,11 +4103,11 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 
       if (echo_disabled)
         {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
           SetConsoleMode (hStdin, old_mode);
 #else
           (void)tcsetattr (STDIN_FILENO, TCSANOW, &old_t);
-#endif /* if defined( _WIN32 ) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
           (void)fprintf (stderr, "\n");
         }
 
@@ -4113,11 +4116,11 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 
   if (echo_disabled)
     {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
       SetConsoleMode (hStdin, old_mode);
 #else
       (void)tcsetattr (STDIN_FILENO, TCSANOW, &old_t);
-#endif /* if defined( _WIN32 ) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
       (void)fprintf (stderr, "\n");
     }
 
@@ -4145,11 +4148,11 @@ read_password_line (const char *prompt, char *buf, size_t cap, int interactive)
 static int
 acquire_password (int confirm, char *pw_buf, size_t cap)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(_WIN64)
   int interactive = _isatty (_fileno (stdin));
 #else
   int interactive = isatty (STDIN_FILENO);
-#endif /* if defined(_WIN32) */
+#endif /* if defined(_WIN32) || defined(_WIN64) */
   char confirm_buf[1024];
 
   if (read_password_line ("Enter password: ", pw_buf, cap, interactive) != 0)
