@@ -13,18 +13,18 @@ zeroes and ones… thick, maybe endless.”<br>
 
 ---
 
-> [!WARNING]
-> The **Speck utility** is a *work‑in‑progress* under active development.
-> The stream format is subject to breaking changes.
-> The code has not been independently audited.
-> **Not intended for production use**.
-
 ## Overview
 
 The **Speck utility** is a
 [**PBKDF2‑HMAC‑SHA256**](https://doi.org/10.17487/RFC8018) +
 [**Speck‑128/256‑OCB3**](https://eprint.iacr.org/2013/404.pdf)
 authenticated encryption tool.
+
+> [!WARNING]
+> The **Speck utility** is a *work‑in‑progress* under active development.
+> The stream format is subject to breaking changes.
+> The code has not been independently audited.
+> **Not intended for production use**.
 
 The **Speck utility** uses a custom chunked container format (`SPK1`) to
 support highly parallelizable streaming with explicitly bounded runtime memory
