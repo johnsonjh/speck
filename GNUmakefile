@@ -110,7 +110,8 @@ clean distclean:
 
 ##############################################################################
 
-.PHONY: all test cppcheck sanitize oracle lint scc spdx clean distclean
+.PHONY: all test cppcheck sanitize oracle lint scc spdx clean distclean \
+	SBOM.spdx
 
 ##############################################################################
 # Local Variables:
